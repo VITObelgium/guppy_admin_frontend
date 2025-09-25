@@ -52,9 +52,11 @@ const RAW_RUNTIME_STATE =
           ["i18next-chained-backend", "npm:4.6.2"],\
           ["i18next-http-backend", "npm:3.0.2"],\
           ["i18next-localstorage-backend", "npm:4.2.0"],\
+          ["json-edit-react", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.28.2"],\
           ["json5", "npm:2.2.3"],\
           ["lodash-es", "npm:4.17.21"],\
           ["maplibre-gl", "npm:5.7.1"],\
+          ["motion", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:12.23.18"],\
           ["notistack", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:3.0.2"],\
           ["prettier", "npm:3.6.2"],\
           ["react", "npm:19.1.1"],\
@@ -67,7 +69,8 @@ const RAW_RUNTIME_STATE =
           ["typescript", "patch:typescript@npm%3A5.9.2#optional!builtin<compat/typescript>::version=5.9.2&hash=5786d5"],\
           ["vite", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.1.5"],\
           ["vite-plugin-svgr", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:4.5.0"],\
-          ["vite-tsconfig-paths", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.4"]\
+          ["vite-tsconfig-paths", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.4"],\
+          ["zod", "npm:4.1.9"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -4496,6 +4499,39 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["framer-motion", [\
+      ["npm:12.23.18", {\
+        "packageLocation": "./.yarn/cache/framer-motion-npm-12.23.18-34da6bff97-6225645a9b.zip/node_modules/framer-motion/",\
+        "packageDependencies": [\
+          ["framer-motion", "npm:12.23.18"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:a03e99ac603cdab87e574305c4f2a7b248c05fb1fe15c7aac1cb861dd5431fd65bb92b91dbcf5f78033bd7f63aa996f568176e8713b502ceefffa048feadd3a0#npm:12.23.18", {\
+        "packageLocation": "./.yarn/__virtual__/framer-motion-virtual-bcea630d7f/0/cache/framer-motion-npm-12.23.18-34da6bff97-6225645a9b.zip/node_modules/framer-motion/",\
+        "packageDependencies": [\
+          ["@emotion/is-prop-valid", null],\
+          ["@types/emotion__is-prop-valid", null],\
+          ["@types/react", "npm:19.1.12"],\
+          ["@types/react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.9"],\
+          ["framer-motion", "virtual:a03e99ac603cdab87e574305c4f2a7b248c05fb1fe15c7aac1cb861dd5431fd65bb92b91dbcf5f78033bd7f63aa996f568176e8713b502ceefffa048feadd3a0#npm:12.23.18"],\
+          ["motion-dom", "npm:12.23.18"],\
+          ["motion-utils", "npm:12.23.6"],\
+          ["react", "npm:19.1.1"],\
+          ["react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.1"],\
+          ["tslib", "npm:2.8.1"]\
+        ],\
+        "packagePeers": [\
+          "@emotion/is-prop-valid",\
+          "@types/emotion__is-prop-valid",\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["fs-minipass", [\
       ["npm:2.1.0", {\
         "packageLocation": "./.yarn/cache/fs-minipass-npm-2.1.0-501ef87306-03191781e9.zip/node_modules/fs-minipass/",\
@@ -4794,9 +4830,11 @@ const RAW_RUNTIME_STATE =
           ["i18next-chained-backend", "npm:4.6.2"],\
           ["i18next-http-backend", "npm:3.0.2"],\
           ["i18next-localstorage-backend", "npm:4.2.0"],\
+          ["json-edit-react", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.28.2"],\
           ["json5", "npm:2.2.3"],\
           ["lodash-es", "npm:4.17.21"],\
           ["maplibre-gl", "npm:5.7.1"],\
+          ["motion", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:12.23.18"],\
           ["notistack", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:3.0.2"],\
           ["prettier", "npm:3.6.2"],\
           ["react", "npm:19.1.1"],\
@@ -4809,7 +4847,8 @@ const RAW_RUNTIME_STATE =
           ["typescript", "patch:typescript@npm%3A5.9.2#optional!builtin<compat/typescript>::version=5.9.2&hash=5786d5"],\
           ["vite", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.1.5"],\
           ["vite-plugin-svgr", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:4.5.0"],\
-          ["vite-tsconfig-paths", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.4"]\
+          ["vite-tsconfig-paths", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.4"],\
+          ["zod", "npm:4.1.9"]\
         ],\
         "linkType": "SOFT"\
       }]\
@@ -5227,6 +5266,30 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["json-edit-react", [\
+      ["npm:1.28.2", {\
+        "packageLocation": "./.yarn/cache/json-edit-react-npm-1.28.2-be0543aefb-8fc58a3faf.zip/node_modules/json-edit-react/",\
+        "packageDependencies": [\
+          ["json-edit-react", "npm:1.28.2"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.28.2", {\
+        "packageLocation": "./.yarn/__virtual__/json-edit-react-virtual-f02c895cb2/0/cache/json-edit-react-npm-1.28.2-be0543aefb-8fc58a3faf.zip/node_modules/json-edit-react/",\
+        "packageDependencies": [\
+          ["@types/react", "npm:19.1.12"],\
+          ["json-edit-react", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.28.2"],\
+          ["object-property-assigner", "npm:1.3.5"],\
+          ["object-property-extractor", "npm:1.0.13"],\
+          ["react", "npm:19.1.1"]\
+        ],\
+        "packagePeers": [\
+          "@types/react",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["json-parse-even-better-errors", [\
       ["npm:2.3.1", {\
         "packageLocation": "./.yarn/cache/json-parse-even-better-errors-npm-2.3.1-144d62256e-5f3a99009e.zip/node_modules/json-parse-even-better-errors/",\
@@ -5527,6 +5590,57 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["motion", [\
+      ["npm:12.23.18", {\
+        "packageLocation": "./.yarn/cache/motion-npm-12.23.18-03a32b9cfa-02d7797866.zip/node_modules/motion/",\
+        "packageDependencies": [\
+          ["motion", "npm:12.23.18"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:12.23.18", {\
+        "packageLocation": "./.yarn/__virtual__/motion-virtual-a03e99ac60/0/cache/motion-npm-12.23.18-03a32b9cfa-02d7797866.zip/node_modules/motion/",\
+        "packageDependencies": [\
+          ["@emotion/is-prop-valid", null],\
+          ["@types/emotion__is-prop-valid", null],\
+          ["@types/react", "npm:19.1.12"],\
+          ["@types/react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.9"],\
+          ["framer-motion", "virtual:a03e99ac603cdab87e574305c4f2a7b248c05fb1fe15c7aac1cb861dd5431fd65bb92b91dbcf5f78033bd7f63aa996f568176e8713b502ceefffa048feadd3a0#npm:12.23.18"],\
+          ["motion", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:12.23.18"],\
+          ["react", "npm:19.1.1"],\
+          ["react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.1"],\
+          ["tslib", "npm:2.8.1"]\
+        ],\
+        "packagePeers": [\
+          "@emotion/is-prop-valid",\
+          "@types/emotion__is-prop-valid",\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["motion-dom", [\
+      ["npm:12.23.18", {\
+        "packageLocation": "./.yarn/cache/motion-dom-npm-12.23.18-c78aea2807-22f46065ca.zip/node_modules/motion-dom/",\
+        "packageDependencies": [\
+          ["motion-dom", "npm:12.23.18"],\
+          ["motion-utils", "npm:12.23.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["motion-utils", [\
+      ["npm:12.23.6", {\
+        "packageLocation": "./.yarn/cache/motion-utils-npm-12.23.6-c060c881d0-fae741319e.zip/node_modules/motion-utils/",\
+        "packageDependencies": [\
+          ["motion-utils", "npm:12.23.6"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["ms", [\
       ["npm:2.1.2", {\
         "packageLocation": "./.yarn/cache/ms-npm-2.1.2-ec0c1512ff-673cdb2c31.zip/node_modules/ms/",\
@@ -5705,6 +5819,24 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/object-assign-npm-4.1.1-1004ad6dec-fcc6e4ea8c.zip/node_modules/object-assign/",\
         "packageDependencies": [\
           ["object-assign", "npm:4.1.1"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["object-property-assigner", [\
+      ["npm:1.3.5", {\
+        "packageLocation": "./.yarn/cache/object-property-assigner-npm-1.3.5-455361fae9-9a6afe15f6.zip/node_modules/object-property-assigner/",\
+        "packageDependencies": [\
+          ["object-property-assigner", "npm:1.3.5"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["object-property-extractor", [\
+      ["npm:1.0.13", {\
+        "packageLocation": "./.yarn/cache/object-property-extractor-npm-1.0.13-0a4bf9ad0a-cad6642abd.zip/node_modules/object-property-extractor/",\
+        "packageDependencies": [\
+          ["object-property-extractor", "npm:1.0.13"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7185,6 +7317,13 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/zod-npm-3.24.4-f67b364e5d-3d545792fa.zip/node_modules/zod/",\
         "packageDependencies": [\
           ["zod", "npm:3.24.4"]\
+        ],\
+        "linkType": "HARD"\
+      }],\
+      ["npm:4.1.9", {\
+        "packageLocation": "./.yarn/cache/zod-npm-4.1.9-0528454280-e9197869b6.zip/node_modules/zod/",\
+        "packageDependencies": [\
+          ["zod", "npm:4.1.9"]\
         ],\
         "linkType": "HARD"\
       }]\

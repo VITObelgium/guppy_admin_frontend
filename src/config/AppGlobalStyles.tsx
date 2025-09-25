@@ -2,6 +2,8 @@ import { darken, useTheme } from "@mui/material";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import { css } from "@emotion/react";
 
+import { mixinTransform } from "utils/CSSUtil";
+
 export const AppGlobalStyles = () => {
   const theme = useTheme();
 
@@ -37,16 +39,27 @@ export const AppGlobalStyles = () => {
           svg {
             fill: currentColor;
           }
-          body,
           #app,
           #root {
+            display: flex;
+            flex-direction: column;
             min-height: 100dvh;
-            header {
+            max-height: 100dvh;
+
+            & > header {
               flex: 0 1 100%;
               z-index: ${theme.zIndex.drawer + 1};
             }
-            main {
+            & > nav {
+              ${mixinTransform(theme.mixins.toolbar, "minHeight", "marginTop")};
+            }
+            & > main {
               position: relative;
+              flex: 1;
+              overflow: hidden auto;
+            }
+            & > footer {
+              flex: 0 1 100%;
             }
           }
           strong,

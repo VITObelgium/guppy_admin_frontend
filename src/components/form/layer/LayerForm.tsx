@@ -1,0 +1,150 @@
+import {
+  Button,
+  FormControlLabel,
+  InputAdornment,
+  Radio,
+  RadioGroup,
+  Typography,
+} from "@mui/material";
+import { useStore } from "@tanstack/react-form";
+import { JsonEditor } from "json-edit-react";
+
+import { useTranslation } from "react-i18next";
+
+import { useLayerForm } from "hooks/layerHooks";
+
+import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
+import { CopyToClipboard } from "components/layer/CopyToClipboard";
+import { RouterLinkButton } from "components/router/RouterLinkButton";
+
+interface Props {
+  title: string;
+  submitText: string;
+  item: Layer;
+  onSubmit: ({ value }: Parameters<FormOnSubmit<Layer>>[0]) => Promise<boolean>;
+}
+
+export function LayerForm(props: Props) {
+  const { title, submitText, item: layer, onSubmit } = props;
+  const { t } = useTranslation();
+  const formApi = useLayerForm(onSubmit, layer, onInvalid);
+  const { AppField, handleSubmit, setFieldValue, store } = formApi;
+  const { isFormValid } = useStore(store);
+
+  function onInvalid({ formApi }: Parameters<FormOnSubmitInvalid<Layer>>[0]) {
+    const { errors } = formApi.state;
+    if (errors.length < 0) return handleSubmit();
+    return errors;
+  }
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (isFormValid) handleSubmit();
+        onInvalid({ formApi, value: formApi.state.values, meta: undefined });
+      }}
+    >
+      <Typography variant="h5" className="span-all title">
+        <span>{title}</span>
+        <RouterLinkButton to="..">{t("label.cancel")}</RouterLinkButton>
+        <Button variant="contained" type="submit">
+          {submitText}
+        </Button>
+      </Typography>
+      <AppField name="layerName">
+        {({ TextField }) => (
+          <TextField
+            name="layerName"
+            label={t("label.key")}
+            disabled={layer.id > 0}
+          />
+        )}
+      </AppField>
+      <AppField name="label">
+        {({ TextField }) => <TextField name="label" label={t("label.name")} />}
+      </AppField>
+      <AppField name="filePath">
+        {({ TextField, state }) => (
+          <TextField
+            name="filePath"
+            label={t("label.path")}
+            className="span-all"
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <CopyToClipboard tooltip="" copyText={state.value} />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        )}
+      </AppField>
+      <AppField name="dataPath">
+        {({ TextField, state }) => (
+          <TextField
+            name="dataPath"
+            label={t("label.dataPath")}
+            className="span-all"
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <CopyToClipboard tooltip="" copyText={state.value} />
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        )}
+      </AppField>
+      <RadioGroup
+        row
+        onChange={(_e, value) => {
+          if (value === "rgb") setFieldValue("isMbtile", false);
+          else setFieldValue("isRgb", false);
+        }}
+      >
+        <AppField name="isRgb">
+          {({ setValue, state }) => (
+            <FormControlLabel
+              value="rgb"
+              label={t("label.type_RGB")}
+              control={<Radio />}
+              checked={state.value}
+              onChange={(_e, checked) => setValue(checked)}
+            />
+          )}
+        </AppField>
+        <AppField name="isMbtile">
+          {({ setValue, state }) => (
+            <FormControlLabel
+              value="mbtile"
+              label={t("label.type_MBTile")}
+              control={<Radio />}
+              checked={state.value}
+              onChange={(_e, checked) => setValue(checked)}
+            />
+          )}
+        </AppField>
+        <AppField name="metadata">
+          {({ setValue, state }) => (
+            <div className="span-all">
+              <Typography>{t("label.metadata")}</Typography>
+              <JsonEditor
+                className="span-all"
+                data={state.value}
+                setData={(updated) => {
+                  setValue(updated as { [key: string]: string });
+                }}
+              />
+            </div>
+          )}
+        </AppField>
+      </RadioGroup>
+    </form>
+  );
+}

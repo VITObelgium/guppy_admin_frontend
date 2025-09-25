@@ -7,6 +7,12 @@
     message: 'Message',
     stacktrace: 'Stacktrace',
     loading: 'Loading...',
+    layers: 'Layers',
+    map: 'Map',
+    statistics: 'Statistics',
+    upload: 'Upload',
+    unknown: 'Unknown',
+    typeToSearch: 'Type to search',
   },
   title: 'VITO',
 }

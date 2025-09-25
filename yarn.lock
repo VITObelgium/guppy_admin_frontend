@@ -3614,6 +3614,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"framer-motion@npm:^12.23.18":
+  version: 12.23.18
+  resolution: "framer-motion@npm:12.23.18"
+  dependencies:
+    motion-dom: "npm:^12.23.18"
+    motion-utils: "npm:^12.23.6"
+    tslib: "npm:^2.4.0"
+  peerDependencies:
+    "@emotion/is-prop-valid": "*"
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    "@emotion/is-prop-valid":
+      optional: true
+    react:
+      optional: true
+    react-dom:
+      optional: true
+  checksum: 10/6225645a9bceea64e4720d25609cd7bfebf1c17512e557e7db83b725ea3f2496fd77df071b7ca9e26adf614bd012b46e084c4acdf0bdc6dcb1640111df221294
+  languageName: node
+  linkType: hard
+
 "fs-minipass@npm:^2.0.0, fs-minipass@npm:^2.1.0":
   version: 2.1.0
   resolution: "fs-minipass@npm:2.1.0"
@@ -3879,9 +3901,11 @@ __metadata:
     i18next-chained-backend: "npm:^4.6.2"
     i18next-http-backend: "npm:^3.0.2"
     i18next-localstorage-backend: "npm:^4.2.0"
+    json-edit-react: "npm:^1.28.2"
     json5: "npm:^2.2.3"
     lodash-es: "npm:^4.17.21"
     maplibre-gl: "npm:^5.7.1"
+    motion: "npm:^12.23.18"
     notistack: "npm:^3.0.2"
     prettier: "npm:^3.6.2"
     react: "npm:^19.1.1"
@@ -3895,6 +3919,7 @@ __metadata:
     vite: "npm:^7.1.5"
     vite-plugin-svgr: "npm:^4.5.0"
     vite-tsconfig-paths: "npm:^5.1.4"
+    zod: "npm:^4.1.9"
   languageName: unknown
   linkType: soft
 
@@ -4250,6 +4275,18 @@ __metadata:
   languageName: node
   linkType: hard
 
+"json-edit-react@npm:^1.28.2":
+  version: 1.28.2
+  resolution: "json-edit-react@npm:1.28.2"
+  dependencies:
+    object-property-assigner: "npm:^1.3.5"
+    object-property-extractor: "npm:^1.0.13"
+  peerDependencies:
+    react: ">=16.0.0"
+  checksum: 10/8fc58a3faf69f4dd7d3d022bcab9241bbb2045c33b9036bcfdc65082d8f2b16832675cb9050363c86a6517a679bf167cc8ec1f4031f29fdd2eb7a0c5e15df313
+  languageName: node
+  linkType: hard
+
 "json-parse-even-better-errors@npm:^2.3.0":
   version: 2.3.1
   resolution: "json-parse-even-better-errors@npm:2.3.1"
@@ -4527,6 +4564,43 @@ __metadata:
   languageName: node
   linkType: hard
 
+"motion-dom@npm:^12.23.18":
+  version: 12.23.18
+  resolution: "motion-dom@npm:12.23.18"
+  dependencies:
+    motion-utils: "npm:^12.23.6"
+  checksum: 10/22f46065ca382d47974a50c75cf906f6bea3cc20c106d46dff8e3e811bc934cf0ff9dacafdc948de82b9b0b579c83ed62646c16e4c058311209099b781348465
+  languageName: node
+  linkType: hard
+
+"motion-utils@npm:^12.23.6":
+  version: 12.23.6
+  resolution: "motion-utils@npm:12.23.6"
+  checksum: 10/fae741319e72389eca8f3e73e644ffe6501409d00c7febb2f9b836629ae86ef735e73d670d0591706ca5e93ce10228ddbcff0ecdeb09b4cd8df14df7007aedd9
+  languageName: node
+  linkType: hard
+
+"motion@npm:^12.23.18":
+  version: 12.23.18
+  resolution: "motion@npm:12.23.18"
+  dependencies:
+    framer-motion: "npm:^12.23.18"
+    tslib: "npm:^2.4.0"
+  peerDependencies:
+    "@emotion/is-prop-valid": "*"
+    react: ^18.0.0 || ^19.0.0
+    react-dom: ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    "@emotion/is-prop-valid":
+      optional: true
+    react:
+      optional: true
+    react-dom:
+      optional: true
+  checksum: 10/02d779786649bd5dbdd6b18944a5acc3224b03acf1670808f89d50f8b5adbfded99e487a1c39e13a5a1c9bd2f73cb0910b4138168965365202e58695d213df41
+  languageName: node
+  linkType: hard
+
 "ms@npm:2.1.2":
   version: 2.1.2
   resolution: "ms@npm:2.1.2"
@@ -4669,6 +4743,20 @@ __metadata:
   version: 4.1.1
   resolution: "object-assign@npm:4.1.1"
   checksum: 10/fcc6e4ea8c7fe48abfbb552578b1c53e0d194086e2e6bbbf59e0a536381a292f39943c6e9628af05b5528aa5e3318bb30d6b2e53cadaf5b8fe9e12c4b69af23f
+  languageName: node
+  linkType: hard
+
+"object-property-assigner@npm:^1.3.5":
+  version: 1.3.5
+  resolution: "object-property-assigner@npm:1.3.5"
+  checksum: 10/9a6afe15f6224046e7e2bdfb24726e2f69acbb30cdbb68e59f3760f1e97478d048a0da188da237b6071c5959fb915a8d29880aa63b1452e7955294293694c23a
+  languageName: node
+  linkType: hard
+
+"object-property-extractor@npm:^1.0.13":
+  version: 1.0.13
+  resolution: "object-property-extractor@npm:1.0.13"
+  checksum: 10/cad6642abd0fdd33d8305bcc114f459e3e7f4f0245fbd4d70e7e588cf7a2494c429d55a82b416f4fa1fae8314b26989b01ae0a3e2d9c58852526654c07d7b959
   languageName: node
   linkType: hard
 
@@ -5561,7 +5649,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:^2.0.1":
+"tslib@npm:^2.0.1, tslib@npm:^2.4.0":
   version: 2.8.1
   resolution: "tslib@npm:2.8.1"
   checksum: 10/3e2e043d5c2316461cb54e5c7fe02c30ef6dccb3384717ca22ae5c6b5bc95232a6241df19c622d9c73b809bea33b187f6dbc73030963e29950c2141bc32a79f7
@@ -5895,5 +5983,12 @@ __metadata:
   version: 3.24.4
   resolution: "zod@npm:3.24.4"
   checksum: 10/3d545792fa54bb27ee5dbc34a5709e81f603185fcc94c8204b5d95c20dc4c81d870ff9c51f3884a30ef05cdc601449f4c4df254ac4783f0827b1faed7c1cdb48
+  languageName: node
+  linkType: hard
+
+"zod@npm:^4.1.9":
+  version: 4.1.9
+  resolution: "zod@npm:4.1.9"
+  checksum: 10/e9197869b65c858132f85ab877b3c6e7477d9782b8693fb7bff25a69b5fbfa6781cc0c98d465d543cc428c34a5aa370af8652cbf1842d4a67ab2139cfc99b408
   languageName: node
   linkType: hard

@@ -1,7 +1,6 @@
 import React from "react";
 import { Box, CircularProgress, CssBaseline, Typography } from "@mui/material";
 import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
-import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { t } from "i18next";
 import { enqueueSnackbar } from "notistack";
 import ReactDOM from "react-dom/client";
@@ -9,6 +8,7 @@ import { ErrorBoundary } from "react-error-boundary";
 import { routeTree } from "routeTree.gen";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createRouter, Navigate, RouterProvider } from "@tanstack/react-router";
 
 import { AppGlobalStyles } from "config/AppGlobalStyles";
 import { bootstrap } from "config/bootstrap";
@@ -54,7 +54,10 @@ const router = createRouter({
   defaultErrorComponent: ({ error }: { error: Error }) => (
     <Typography>{error.message}</Typography>
   ),
-  defaultNotFoundComponent: () => <>404 Not found</>,
+  defaultNotFoundComponent: () => (
+    <Navigate to="/layers" search={{ lq: "", lo: 0, ll: 100 }} />
+  ),
+  basepath: "/guppy/admin",
   notFoundMode: "fuzzy",
   defaultPreload: "intent",
   scrollRestoration: true,

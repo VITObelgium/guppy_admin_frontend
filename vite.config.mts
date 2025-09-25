@@ -15,7 +15,20 @@ export default defineConfig({
     proxy: {
       "/api": "https://xxxx.marvintest.vito.be/",
       "/auth-api": "https://xxxx.marvintest.vito.be/",
-      "/guppy": "https://krm.marvintest.vito.be/",
+      "/guppy": {
+        target: "https://krm.marvintest.vito.be",
+        changeOrigin: true,
+        // keep path as-is; remove if you need rewriting
+        // rewrite: (p) => p,
+        bypass(req) {
+          // do NOT proxy /guppy/admin and all its subpaths
+          if (
+            /^\/guppy\/admin(\/|\/layers|\/maps|\/upload|$)/.test(req.url ?? "")
+          ) {
+            return req.url as string; // serve from Vite instead of proxying
+          }
+        },
+      },
       "/geoserver": "https://xxxx.marvintest.vito.be/",
       "/files": "https://xxxx.marvintest.vito.be/",
     },

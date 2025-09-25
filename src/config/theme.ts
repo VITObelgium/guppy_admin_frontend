@@ -12,6 +12,18 @@ interface TextColors {
   hint: string;
 }
 
+declare module "@mui/material/Typography" {
+  interface TypographyPropsVariantOverrides {
+    small: true;
+  }
+}
+
+declare module "@mui/material/Toolbar" {
+  interface ToolbarPropsVariantOverrides {
+    small: true;
+  }
+}
+
 export const theme = (() => {
   const sansFont =
     "Avenir LT Std, avenir next, avenir,-apple-system, BlinkMacSystemFont, segoe ui, helvetica neue, helvetica, Ubuntu, roboto, noto, arial, sans-serif";
@@ -23,13 +35,13 @@ export const theme = (() => {
     white: "#fff",
   };
   const primary: SimplePaletteColorOptions = {
-    main: "#475a74",
+    main: "#002E56",
   };
   const themeColors: SimplePaletteColorOptions = {
-    main: "#292929",
+    main: "#ddf7ff",
   };
   const secondary: SimplePaletteColorOptions = {
-    main: "#f68121",
+    main: "#ddf7ff",
   };
   const success: SimplePaletteColorOptions = {
     main: "rgb(75 ,161 ,68)",
@@ -90,6 +102,29 @@ export const theme = (() => {
             transform: "scale(1, 1)",
           },
         },
+      },
+      MuiTypography: {
+        variants: [
+          {
+            props: { variant: "small" },
+            style: {
+              fontSize: "0.65rem",
+              fontWeight: "lighter",
+            },
+          },
+        ],
+      },
+      MuiToolbar: {
+        variants: [
+          {
+            props: { variant: "small" },
+            style: {
+              minHeight: defaultTheme.spacing(4),
+              maxHeight: defaultTheme.spacing(4),
+              zIndex: defaultTheme.zIndex.appBar + 101,
+            },
+          },
+        ],
       },
     },
   };
