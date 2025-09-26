@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { styled } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
 import { ErrorBoundary } from "react-error-boundary";
 
 import { useTranslation } from "react-i18next";
@@ -41,9 +42,17 @@ function DataLoader() {
 
   async function onSubmit({ value }: Parameters<FormOnSubmit<UploadLayer>>[0]) {
     await create(value, {
-      onSuccess: (created: UploadLayer) => {
+      onSuccess: (created: boolean) => {
+        if (!created)
+          return enqueueSnackbar(t("error.oopsSomethingWentWrong"), {
+            variant: "error",
+          });
+        enqueueSnackbar(
+          t("message.layerCreated", { layerName: value.layerName }),
+          { variant: "success" }
+        );
         navigate({
-          to: `/layers/${created.layerName}`,
+          to: `/layers/${value.layerName}`,
           search: (prev) => prev,
         });
       },
@@ -67,7 +76,7 @@ const Styles = styled(PageBase)`
     display: grid;
     grid-auto-rows: min-content;
     grid-template-columns: 1fr 1fr 1fr;
-    align-items: start;
+
     gap: ${({ theme }) => theme.spacing(2)};
     padding: ${({ theme }) => theme.spacing(2, 2)};
 

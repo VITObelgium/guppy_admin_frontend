@@ -15,6 +15,7 @@ import { useLayerForm } from "hooks/layerHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
 import { CopyToClipboard } from "components/layer/CopyToClipboard";
+import { DeleteLayerIconButton } from "components/layer/DeleteLayerIconButton";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
 
 interface Props {
@@ -29,7 +30,7 @@ export function LayerForm(props: Props) {
   const { t } = useTranslation();
   const formApi = useLayerForm(onSubmit, layer, onInvalid);
   const { AppField, handleSubmit, setFieldValue, store } = formApi;
-  const { isFormValid } = useStore(store);
+  const { isFormValid, isDirty } = useStore(store);
 
   function onInvalid({ formApi }: Parameters<FormOnSubmitInvalid<Layer>>[0]) {
     const { errors } = formApi.state;
@@ -48,7 +49,9 @@ export function LayerForm(props: Props) {
     >
       <Typography variant="h5" className="span-all title">
         <span>{title}</span>
-        <RouterLinkButton to="..">{t("label.cancel")}</RouterLinkButton>
+        <RouterLinkButton to="..">
+          {isDirty ? t("label.cancel") : t("label.close")}
+        </RouterLinkButton>
         <Button variant="contained" type="submit">
           {submitText}
         </Button>
@@ -130,21 +133,26 @@ export function LayerForm(props: Props) {
             />
           )}
         </AppField>
-        <AppField name="metadata">
-          {({ setValue, state }) => (
-            <div className="span-all">
-              <Typography>{t("label.metadata")}</Typography>
-              <JsonEditor
-                className="span-all"
-                data={state.value}
-                setData={(updated) => {
-                  setValue(updated as { [key: string]: string });
-                }}
-              />
-            </div>
-          )}
-        </AppField>
       </RadioGroup>
+      <AppField name="metadata">
+        {({ setValue, state }) => (
+          <div className="span-all">
+            <Typography>{t("label.metadata")}</Typography>
+            <JsonEditor
+              className="span-all"
+              data={state.value}
+              setData={(updated) => {
+                setValue(updated as { [key: string]: string });
+              }}
+            />
+          </div>
+        )}
+      </AppField>
+      <DeleteLayerIconButton
+        name={layer.layerName}
+        className="span-all"
+        sx={{ alignSelf: "end", justifySelf: "end" }}
+      />
     </form>
   );
 }

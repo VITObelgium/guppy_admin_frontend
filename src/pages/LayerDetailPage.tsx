@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { styled } from "@mui/material";
+import { enqueueSnackbar } from "notistack";
 import { ErrorBoundary } from "react-error-boundary";
 
 import { useTranslation } from "react-i18next";
 
-import { useLayer } from "hooks/layerHooks";
+import { useLayer, useUpdateLayer } from "hooks/layerHooks";
 
 import type { FormOnSubmit } from "types/form";
 import { PageBase } from "layout/PageBase";
@@ -40,8 +41,16 @@ function DataLoader(props: Props) {
   const { name } = props;
   const { t } = useTranslation();
   const { data: item } = useLayer(name);
+  const { mutateAsync: update } = useUpdateLayer();
 
   async function onSubmit({ value }: Parameters<FormOnSubmit<Layer>>[0]) {
+    await update(value, {
+      onSuccess: () => {
+        enqueueSnackbar(t("message.layerUpdated", { name: value.layerName }), {
+          variant: "success",
+        });
+      },
+    });
     return value !== undefined;
   }
 
@@ -57,9 +66,8 @@ function DataLoader(props: Props) {
 
 const Styles = styled(PageBase)`
   & > form {
-    align-self: flex-start;
     display: grid;
-    grid-template-rows: 64px;
+    grid-auto-rows: min-content;
     grid-template-columns: 1fr 1fr 1fr;
     align-items: start;
     gap: ${({ theme }) => theme.spacing(2)};
@@ -72,6 +80,9 @@ const Styles = styled(PageBase)`
         flex: 1;
         align-self: center;
       }
+    }
+    & > .span-2 {
+      grid-column-end: span 2;
     }
     & > .span-all {
       grid-column-end: span 3;

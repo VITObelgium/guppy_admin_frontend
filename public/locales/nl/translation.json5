@@ -35,6 +35,8 @@
     create: 'Aanmaken',
     file: 'Bestand',
     key: 'Laag identificatie',
+    chooseAFile: 'Kies een bestand',
+    close: 'Sluiten',
   },
   title: {
     brand: 'VITO',
@@ -46,5 +48,11 @@
   },
   message: {
     copyDataPath: 'Kopieer bestands locatie',
+    layerCreated: 'Laag "{{layerName}}" werd aangemaakt.',
+    copyMapURL: 'Kopieer kaart URL',
+    layerUpdated: 'Laag "{{name}}" werd bijgewerkt.',
+  },
+  validation: {
+    layerNameFormat: 'Enkel letters, cijfers en "_" zijn toegelaten.',
   },
 }

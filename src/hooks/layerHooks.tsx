@@ -5,13 +5,18 @@ import axios from "axios";
 import z from "zod";
 
 import { useTranslation } from "react-i18next";
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import {
+  useMutation,
+  useQueryClient,
+  useSuspenseQuery,
+} from "@tanstack/react-query";
 
 import { useAppForm } from "hooks/formHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
 import type { PagedFilterQuery } from "types/query";
 import type { PagedResult } from "types/table";
+import { LayerUtils } from "utils/LayerUtils";
 import { CopyToClipboard } from "components/layer/CopyToClipboard";
 import { DeleteLayerIconButton } from "components/layer/DeleteLayerIconButton";
 import { RouterIconButton } from "components/router/RouterIconButton";
@@ -45,7 +50,7 @@ export function useLayers(query?: PagedFilterQuery) {
 export function useLayer(name: string) {
   async function queryFn() {
     const response = await axios.get<Layer>(`/guppy/layers/${name}`);
-    return response.data;
+    return LayerUtils.deserialize(response.data);
   }
   return useSuspenseQuery({
     queryKey: ["layers", name],
@@ -87,8 +92,8 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
   const { t } = useTranslation();
 
   function mapLayerType(l: Layer) {
-    if (l.isMbtile) return "MBTile";
-    if (l.isRgb) return "Raster";
+    if (l.dataPath === null && l.filePath.endsWith(".mbtile")) return "Vector";
+    if (l.dataPath === null && l.filePath.endsWith(".tif")) return "Raster";
     return t("label.unknown");
   }
 
@@ -153,7 +158,26 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
       property: "type",
       label: t("label.type"),
       sortable: false,
-      render: (i: Layer) => <Typography>{mapLayerType(i)}</Typography>,
+      render: (i: Layer) => {
+        const type = mapLayerType(i);
+
+        return (
+          <Typography component="span">
+            {type}&nbsp;
+            <CopyToClipboard
+              tooltip={t("message.copyMapURL")}
+              copyText={
+                type === "Vector"
+                  ? `/guppy/tiles/vector/${i.layerName}/{z}/{x}/{y}`
+                  : type === "Raster"
+                    ? `/guppy/tiles/raster/${i.layerName}/{z}/{x}/{y}.png`
+                    : ""
+              }
+              size="small"
+            />
+          </Typography>
+        );
+      },
     },
 
     {
@@ -183,7 +207,7 @@ export function useLayerForm<D extends Layer = Layer>(
 ) {
   // const { t } = useTranslation();
   const validationSchema: StandardSchemaV1<D, Error> = z.object({
-    dataPath: z.string(),
+    dataPath: z.string().nullable(),
     effectiveLabel: z.string(),
     filePath: z.string(),
     id: z.number(),
@@ -217,13 +241,15 @@ export function useUploadLayerForm<D extends UploadLayer = UploadLayer>(
   initialValues: D,
   onSubmitInvalid?: FormOnSubmitInvalid<D>
 ) {
-  // const { t } = useTranslation();
+  const { t } = useTranslation();
   const validationSchema: StandardSchemaV1<D, Error> = z.object({
     data: z.file().nullable(),
     file: z.file().nullable(),
     isRgb: z.boolean(),
     layerLabel: z.string(),
-    layerName: z.string(),
+    layerName: z.string().regex(/^[A-Za-z0-9_]+$/, {
+      message: t("validation.layerNameFormat"),
+    }),
     metadata: z.object(),
   }) as StandardSchemaV1<D, Error>;
   const defaultValues: D = { ...initialValues };
@@ -246,6 +272,7 @@ export function useUploadLayerForm<D extends UploadLayer = UploadLayer>(
 }
 
 export function useDeleteLayer(name: string) {
+  const queryClient = useQueryClient();
   async function mutationFn() {
     await axios.delete<void>(`/guppy/admin/layer/${name}`);
     return true;
@@ -253,6 +280,29 @@ export function useDeleteLayer(name: string) {
   return useMutation({
     mutationKey: ["layers", name],
     mutationFn,
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries({ queryKey: ["layers"] });
+    },
+  });
+}
+
+export function useUpdateLayer() {
+  const queryClient = useQueryClient();
+  async function mutationFn(layer: Layer) {
+    const response = await axios.put<Layer>(
+      `/guppy/admin/layer/${layer.layerName}`,
+      { ...layer, metadata: JSON.stringify(layer.metadata) }
+    );
+    return response.data;
+  }
+  return useMutation({
+    mutationKey: ["layers"],
+    mutationFn,
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries({ queryKey: ["layers"] });
+    },
   });
 }
 
@@ -270,8 +320,23 @@ export function useCreateLayer() {
 
 export function useUploadLayer() {
   async function mutationFn(layer: UploadLayer) {
-    const response = await axios.post<UploadLayer>(`/guppy/admin/layer`, layer);
-    return response.data;
+    const formData = new FormData();
+    if (layer.file) formData.append("file", layer.file);
+    if (layer.data) formData.append("data", layer.data);
+    if (layer.layerName) formData.append("layerName", layer.layerName);
+    if (layer.layerLabel) formData.append("layerLabel", layer.layerLabel);
+    if (layer.metadata)
+      formData.append("metadata", JSON.stringify(layer.metadata));
+    if (layer.maxZoom) formData.append("maxZoom", layer.maxZoom.toString());
+
+    const response = await axios.post<string>(`/guppy/admin/upload`, formData, {
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+    console.log("response.data:", response.data);
+
+    return response.data?.startsWith("Upload successful:") ?? false;
   }
   return useMutation({
     mutationKey: ["layers"],

@@ -11,6 +11,7 @@ import { PageBase } from "layout/PageBase";
 import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 import { SimpleTableBoundaryWrapper } from "components/boundary/SimpleTableBoundaryWrapper";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
+import { TableSkeleton } from "components/skeletons/TableSkeleton";
 import { TableBase } from "components/table/base/TableBase";
 import { CustomPagination } from "components/table/CustomPagination";
 import { TableSearch } from "components/table/TableSearch";
@@ -51,7 +52,7 @@ export function LayersPage(props: Props) {
             </SimpleTableBoundaryWrapper>
           )}
         >
-          <Suspense>
+          <Suspense fallback={<TableSkeleton columns={columns} sortKEY="" />}>
             <DataLoader {...props} />
           </Suspense>
         </ErrorBoundary>
@@ -80,6 +81,9 @@ function DataLoader(props: Props) {
 
 const Styles = styled(PageBase)`
   padding: ${({ theme }) => theme.spacing(2, 2)};
+  grid-template-rows: unset;
+  grid-auto-rows: min-content;
+  align-items: start;
 
   & > .header {
     display: flex;

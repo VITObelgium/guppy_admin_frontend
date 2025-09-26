@@ -25,6 +25,7 @@ export function CopyToClipboard(props: Props) {
     }, 210);
   }
 
+  if (!copyText) return null;
   return (
     <Tooltip title={tooltip}>
       <IconButton {...buttonProps} size={size} onClick={onClick}>

@@ -21,12 +21,29 @@ export default defineConfig({
         // keep path as-is; remove if you need rewriting
         // rewrite: (p) => p,
         bypass(req) {
-          // do NOT proxy /guppy/admin and all its subpaths
+          const url = req.url ?? "";
+          const accept = String(req.headers["accept"] ?? "");
+          const isHtmlNav = accept.includes("text/html");
+
+          // Let Vite handle dev assets/HMR under the base
           if (
-            /^\/guppy\/admin(\/|\/layers|\/maps|\/upload|$)/.test(req.url ?? "")
+            url.startsWith("/guppy/admin/assets") ||
+            url.startsWith("/guppy/admin/@") || // HMR helpers
+            url.startsWith("/@vite") // dev client
           ) {
-            return req.url as string; // serve from Vite instead of proxying
+            return url;
           }
+
+          // Serve SPA for these routes (HTML navigations only)
+          if (
+            isHtmlNav &&
+            /^\/guppy\/admin(?:\/(?:(?:layers|maps|stats)))/.test(url)
+          ) {
+            return "/index.html";
+          }
+
+          // Otherwise: proxy to API
+          // (XHR/fetch usually has Accept */* or application/json)
         },
       },
       "/geoserver": "https://xxxx.marvintest.vito.be/",

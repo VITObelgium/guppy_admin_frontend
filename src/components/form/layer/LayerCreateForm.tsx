@@ -121,11 +121,14 @@ export function LayerCreateForm(props: Props) {
 const Styles = styled("form")`
   & > .file-input {
     &:before {
-      transition: background 220ms ease-in-out;
+      transition: background 220ms ease-out;
     }
     &:after {
       opacity: 0.3;
-      transition: opacity 220ms ease-in-out;
+      transform: scale(0.65);
+      transition:
+        opacity 220ms ease-out,
+        transform 220ms ease-out;
     }
   }
   &.drag-over > .file-input {
@@ -154,6 +157,7 @@ const Styles = styled("form")`
       text-align: center;
       padding-top: 84px;
       font-weight: 700;
+      transform: scale(1);
       font-size: 1.1rem;
       color: ${({ theme }) => theme.palette.primary.main};
       pointer-events: none;

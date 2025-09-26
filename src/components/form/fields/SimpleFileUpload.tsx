@@ -1,5 +1,7 @@
 import type { ChangeEvent, DragEvent } from "react";
 import {
+  Button,
+  InputAdornment,
   TextField as MuiTextField,
   styled,
   type TextFieldProps,
@@ -63,7 +65,6 @@ export function SimpleFileUpload(props: Props) {
       type="file"
       onDrop={onDrop}
       onDragOver={onParentDragOver}
-      // value={state.value}
       className={`${className} file-input ${
         hasEqualValues ? "equal-values" : "different-values"
       } ${disableVisualLinked || isDirty ? "disable-visual-linked" : "linked"}`}
@@ -83,17 +84,61 @@ export function SimpleFileUpload(props: Props) {
           content: `'(${t("label.multiple")})'`,
         },
       }}
+      placeholder={
+        state.value && Array.isArray(state.value)
+          ? state.value[0].name
+          : state.value
+            ? state.value.name
+            : t("label.uploadFile")
+      }
       helperText={
         isError ? errors.map((e) => e?.message || "").join(", ") : helperText
       }
       {...textfieldProps}
+      title={
+        state.value && Array.isArray(state.value)
+          ? state.value[0].name
+          : state.value
+            ? state.value.name
+            : t("label.chooseAFile")
+      }
+      slotProps={{
+        input: {
+          startAdornment: (
+            <InputAdornment position="start">
+              <Button>
+                {state.value && Array.isArray(state.value)
+                  ? state.value[0].name
+                  : state.value
+                    ? state.value.name
+                    : t("label.chooseAFile")}
+              </Button>
+            </InputAdornment>
+          ),
+        },
+      }}
     />
   );
 }
 
 const Styles = styled(MuiTextField)`
+  cursor: pointer;
+  & > .MuiInputBase-root {
+    position: relative;
+    padding: ${({ theme }) => theme.spacing(1.5, 1, 1.5, 1)};
+    & > .MuiInputAdornment-positionStart {
+      width: calc(100% - ${({ theme }) => theme.spacing(2)});
+    }
+    & > input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      padding: ${({ theme }) => theme.spacing(2, 0)};
+    }
+  }
   &:not(.disable-visual-linked).different-values {
-    & .MuiInputBase-root {
+    & > .MuiInputBase-root {
+      opacity: 0;
       &:after {
         display: inline-block;
         position: absolute;
@@ -126,12 +171,3 @@ const Styles = styled(MuiTextField)`
     }
   }
 ` as unknown as typeof MuiTextField;
-
-/***
- * 
- *  linked={selectedItemsIndexes.map(
-          (index) =>
-            `${basePath.split(".").slice(0, -1).join(".")}.${index}.slope`
-        )}
- * 
- */

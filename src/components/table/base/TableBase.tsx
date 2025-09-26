@@ -60,13 +60,7 @@ interface Props<T extends ObjectWithUniqueId>
 
 export function TableBase<T extends ObjectWithUniqueId>(props: Props<T>) {
   const { t } = useTranslation();
-  const {
-    onUpdate,
-    offset,
-    limit,
-    validLimits = [5, 10, 25, 50],
-    stickyFooter = false,
-  } = props;
+  const { onUpdate, offset, limit, validLimits = [5, 10, 25, 50] } = props;
   const onDefaultPageChange = (_: unknown, page: number) =>
     onUpdate(page, limit);
   const onDefaultRowsPerPageChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -94,6 +88,7 @@ export function TableBase<T extends ObjectWithUniqueId>(props: Props<T>) {
     },
     CustomPagination,
     className = "",
+    stickyFooter = false,
     onUpdate: _doNotPropToTableContainer,
     ...tableProps
   } = props;

@@ -43,7 +43,7 @@ export function DeleteLayerIconButton(props: Props) {
   return (
     <Styles
       {...buttonProps}
-      className={`${isPending ? "loading" : "stale"}`}
+      className={`${className ?? ""} ${isPending ? "loading" : "stale"}`}
       onClick={onClick}
       size={size}
     >
