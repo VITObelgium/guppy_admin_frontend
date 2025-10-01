@@ -92,7 +92,7 @@ export function LayerSearchModal(props: Props) {
         elevation={4}
       >
         <TextField
-          size="large"
+          size="medium"
           value={query}
           fullWidth
           autoFocus
