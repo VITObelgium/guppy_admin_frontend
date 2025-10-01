@@ -37,7 +37,6 @@ export function LayersControl(props: Props) {
   );
   const { data: selectedLayers } = useSelectedLayers();
 
-  console.log("selectedLayers", selectedLayers);
   return (
     <MapControlBase {...props}>
       <Styles key="selected-layers-container">

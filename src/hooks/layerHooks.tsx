@@ -1,4 +1,4 @@
-import { Edit } from "@mui/icons-material";
+import { Edit, Map, Panorama, ShapeLine } from "@mui/icons-material";
 import { Tooltip, Typography } from "@mui/material";
 import type { StandardSchemaV1 } from "@tanstack/react-form";
 import axios from "axios";
@@ -14,7 +14,7 @@ import {
 import { useSearch } from "@tanstack/react-router";
 
 import { useAppForm } from "hooks/formHooks";
-import { useCurrentDomain } from "hooks/mediaHooks";
+import { useCurrentDomain, useThemeContext } from "hooks/mediaHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
 import type { PagedFilterQuery } from "types/query";
@@ -123,6 +123,7 @@ export function useMapLayerType() {
 
 export function useLayerColumns(): SortableColumn<Layer>[] {
   const { t } = useTranslation();
+  const { themeColorMode: mode } = useThemeContext();
   const { mapLayerType, mapLayerTypeToURL } = useMapLayerType();
 
   return [
@@ -190,23 +191,63 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
         const type = mapLayerType(i);
 
         return (
-          <Typography component="span">
-            {type}&nbsp;
+          <Typography
+            component="span"
+            sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}
+          >
+            {type}
+            {type === "Vector" && <ShapeLine fontSize="small" />}
+            {type === "Raster" && <Panorama fontSize="small" />}
+          </Typography>
+        );
+      },
+    },
+    {
+      property: "url",
+      label: t("label.url"),
+      sortable: false,
+      render: (i: Layer) => {
+        return (
+          <span style={{ display: "inline-flex" }}>
+            <Typography
+              component="p"
+              overflow="hidden"
+              textOverflow="ellipsis"
+              sx={{
+                maxWidth: "130px",
+                alignSelf: "center",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {mapLayerTypeToURL(i)}&nbsp;
+            </Typography>
             <CopyToClipboard
               tooltip={t("message.copyMapURL")}
               copyText={mapLayerTypeToURL(i)}
               size="small"
             />
-          </Typography>
+          </span>
         );
       },
     },
-
     {
       property: "actions",
       label: "",
       render: (i: Layer) => (
         <>
+          <Tooltip title={t("label.viewOnMap")} placement="left">
+            <RouterIconButton
+              to="/maps"
+              search={(prev) => ({
+                ...prev,
+                sl: [i.id],
+                bgl: mode == "dark" ? 1 : 2,
+              })}
+              size="small"
+            >
+              <Map fontSize="small" />
+            </RouterIconButton>
+          </Tooltip>
           <RouterIconButton
             to="/layers/$name"
             params={{ name: i.layerName }}
@@ -362,7 +403,6 @@ export function useUploadLayer() {
         "Content-Type": "multipart/form-data",
       },
     });
-    console.log("response.data:", response.data);
 
     return response.data?.startsWith("Upload successful:") ?? false;
   }

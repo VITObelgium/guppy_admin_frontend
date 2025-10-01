@@ -48,10 +48,6 @@ export function Select<V = Value>(props: Props<V | string>) {
   const hasEqualValues =
     linked.find((i) => i[name] !== state.value) === undefined;
 
-  if (Array.isArray(state.value) === false && props.multiple) {
-    console.log("name", name, "=> label", label);
-  }
-
   if (!name) throw Error("Please provide a name");
   return (
     <Styles

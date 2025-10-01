@@ -40,6 +40,8 @@
     searchLayers: 'Type om te zooeken',
     url: 'URL',
     whatAreYouLookingFor: 'Wat ben je aan het zoeken?',
+    type: 'Type',
+    viewOnMap: 'Bekijk op kaart',
   },
   title: {
     brand: 'VITO',
