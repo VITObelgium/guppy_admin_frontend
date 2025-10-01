@@ -244,6 +244,7 @@ function DataLoader(props: DataLoaderProps) {
         )}
         {(layers.data || []).map((l, index) => (
           <MotionListItem
+            className={selectedIndex === index ? "Mui-selected" : ""}
             key={l.id}
             layout
             secondaryAction={
@@ -271,9 +272,10 @@ function DataLoader(props: DataLoaderProps) {
             <ListItemButton
               ref={(ref) => {
                 if (selectedIndex === index)
-                  ref?.scrollIntoView({ block: "nearest" });
+                  ref?.scrollIntoView({
+                    block: "nearest",
+                  });
               }}
-              selected={selectedIndex === index}
               onClick={() =>
                 navigate({
                   to: ".",
@@ -311,6 +313,9 @@ const Styles = styled(Paper)`
 
     & > .MuiList-root {
       overflow-y: auto;
+    }
+    .MuiListItem-root.Mui-selected {
+      background-color: ${({ theme }) => theme.palette.primary.light};
     }
   }
 
