@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, CircularProgress, CssBaseline, Typography } from "@mui/material";
-import { ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
+import { DarkModeProvider } from "context/DarkModeProvider";
 import { t } from "i18next";
 import { enqueueSnackbar } from "notistack";
 import ReactDOM from "react-dom/client";
@@ -13,7 +13,6 @@ import { createRouter, Navigate, RouterProvider } from "@tanstack/react-router";
 import { AppGlobalStyles } from "config/AppGlobalStyles";
 import { bootstrap } from "config/bootstrap";
 import { QUERY_STALE_TIME } from "config/constants";
-import { theme } from "config/theme";
 import { GlobalErrorFallBack } from "components/boundary/GlobalErrorFallBack";
 
 bootstrap();
@@ -71,7 +70,7 @@ declare module "@tanstack/react-router" {
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
-    <MuiThemeProvider theme={theme}>
+    <DarkModeProvider localStorageKey="guppy-admin-color-scheme">
       <CssBaseline />
       <AppGlobalStyles />
       <QueryClientProvider client={queryClient}>
@@ -84,6 +83,6 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
           />
         </ErrorBoundary>
       </QueryClientProvider>
-    </MuiThemeProvider>
+    </DarkModeProvider>
   </React.StrictMode>
 );

@@ -7,11 +7,14 @@ import z from "zod";
 import { useTranslation } from "react-i18next";
 import {
   useMutation,
+  useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
+import { useSearch } from "@tanstack/react-router";
 
 import { useAppForm } from "hooks/formHooks";
+import { useCurrentDomain } from "hooks/mediaHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
 import type { PagedFilterQuery } from "types/query";
@@ -25,12 +28,17 @@ import type { SortableColumn } from "components/table/base/SortableTableHeader";
 export function useLayers(query?: PagedFilterQuery) {
   async function queryFn() {
     const params = new URLSearchParams();
-    if (query?.filter) params.set("filter", query.filter);
-
-    if (query?.limit) params.set("limit", query.limit.toString());
-    else params.set("limit", "100");
-    if (query?.offset) params.set("offset", query.offset.toString());
-    else params.set("offset", "0");
+    if (query?.filter)
+      params.set(
+        "filter",
+        `LOWER(label) LIKE '%${query.filter.toLocaleLowerCase()}%' OR LOWER(layer_name) LIKE '%${query.filter.toLocaleLowerCase()}%'`
+      );
+    else {
+      if (query?.limit) params.set("limit", query.limit.toString());
+      else params.set("limit", "100");
+      if (query?.offset) params.set("offset", query.offset.toString());
+      else params.set("offset", "0");
+    }
 
     const response = await axios.get<Layer[]>("/guppy/layers", { params });
     const paged: PagedResult<Layer> = {
@@ -88,14 +96,34 @@ export function useNewLayer() {
   return newLayer;
 }
 
-export function useLayerColumns(): SortableColumn<Layer>[] {
+export function useMapLayerType() {
   const { t } = useTranslation();
-
+  const currentDomain = useCurrentDomain();
   function mapLayerType(l: Layer) {
-    if (l.dataPath === null && l.filePath.endsWith(".mbtile")) return "Vector";
-    if (l.dataPath === null && l.filePath.endsWith(".tif")) return "Raster";
+    if (l.dataPath === null && l.filePath.endsWith(".mbtiles")) return "Vector";
+    if (
+      l.dataPath === null &&
+      (l.filePath.endsWith(".tif") || l.filePath.endsWith(".tiff"))
+    )
+      return "Raster";
     return t("label.unknown");
   }
+
+  function mapLayerTypeToURL(i: Layer) {
+    const type = mapLayerType(i);
+    return type === "Vector"
+      ? `${currentDomain}/guppy/tiles/vector/${i.layerName}/{z}/{x}/{y}`
+      : type === "Raster"
+        ? `/guppy/tiles/raster/${i.layerName}/{z}/{x}/{y}.png?style=jet`
+        : "";
+  }
+
+  return { mapLayerType, mapLayerTypeToURL };
+}
+
+export function useLayerColumns(): SortableColumn<Layer>[] {
+  const { t } = useTranslation();
+  const { mapLayerType, mapLayerTypeToURL } = useMapLayerType();
 
   return [
     {
@@ -166,13 +194,7 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
             {type}&nbsp;
             <CopyToClipboard
               tooltip={t("message.copyMapURL")}
-              copyText={
-                type === "Vector"
-                  ? `/guppy/tiles/vector/${i.layerName}/{z}/{x}/{y}`
-                  : type === "Raster"
-                    ? `/guppy/tiles/raster/${i.layerName}/{z}/{x}/{y}.png`
-                    : ""
-              }
+              copyText={mapLayerTypeToURL(i)}
               size="small"
             />
           </Typography>
@@ -307,6 +329,7 @@ export function useUpdateLayer() {
 }
 
 export function useCreateLayer() {
+  const queryClient = useQueryClient();
   async function mutationFn(layer: Layer) {
     const { id, ...toCreate } = layer;
     const response = await axios.post<Layer>(`/guppy/admin/layer`, toCreate);
@@ -315,10 +338,15 @@ export function useCreateLayer() {
   return useMutation({
     mutationKey: ["layers"],
     mutationFn,
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries({ queryKey: ["layers"] });
+    },
   });
 }
 
 export function useUploadLayer() {
+  const queryClient = useQueryClient();
   async function mutationFn(layer: UploadLayer) {
     const formData = new FormData();
     if (layer.file) formData.append("file", layer.file);
@@ -341,5 +369,30 @@ export function useUploadLayer() {
   return useMutation({
     mutationKey: ["layers"],
     mutationFn,
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries({ queryKey: ["layers"] });
+    },
+  });
+}
+
+export function useSelectedLayers() {
+  const { sl } = useSearch({ from: "/_layout/maps/" });
+  const { data: layers } = useLayers({
+    offset: 0,
+    limit: 200,
+  });
+
+  async function queryFn() {
+    if (layers) {
+      return Promise.resolve(layers.data.filter((l) => sl.includes(l.id)));
+    }
+
+    return Promise.resolve([]);
+  }
+
+  return useQuery({
+    queryKey: ["layers", "searched", sl.join("-")],
+    queryFn,
   });
 }

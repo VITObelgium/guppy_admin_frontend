@@ -1,0 +1,247 @@
+import { Suspense, type HTMLAttributes } from "react";
+import { Search, VisibilityOffOutlined } from "@mui/icons-material";
+import {
+  Button,
+  IconButton,
+  InputAdornment,
+  List,
+  ListItem,
+  ListItemButton,
+  ListItemText,
+  Paper,
+  Skeleton,
+  styled,
+  TextField,
+} from "@mui/material";
+import { useDebounce } from "@uidotdev/usehooks";
+import { AnimatePresence, motion } from "motion/react";
+import { ErrorBoundary } from "react-error-boundary";
+import { useHotkeys } from "react-hotkeys-hook";
+
+import { useTranslation } from "react-i18next";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+
+import { useLayers } from "hooks/layerHooks";
+
+import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
+
+interface Props extends HTMLAttributes<HTMLDivElement> {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  query: string;
+  setQuery: (query: string) => void;
+}
+const MotionListItem = motion.create(ListItem);
+const modalVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.85,
+    blur: 6,
+    y: -10,
+    duration: 0.03,
+    type: "spring",
+    bounce: 0,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    blur: 0,
+    y: 0,
+    duration: 0.13,
+    type: "spring",
+    bounce: 0,
+  },
+};
+
+export function LayerSearchModal(props: Props) {
+  const { setOpen, query, setQuery } = props;
+  const { t } = useTranslation();
+
+  const deboundedQeuery = useDebounce(query, 300);
+  useHotkeys("Escape", () => setOpen(false));
+
+  function onClose() {
+    setOpen(false);
+    setQuery("");
+  }
+
+  return (
+    <>
+      <motion.div
+        className="backdrop-blur fixed inset-0 z-[1300] bg-black/20"
+        onClick={onClose}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+      />
+      <Styles
+        component={motion.div}
+        className="popover-container"
+        variants={modalVariants}
+        initial="hidden"
+        animate="visible"
+        exit="hidden"
+        square={false}
+        elevation={4}
+      >
+        <TextField
+          size="small"
+          value={query}
+          fullWidth
+          autoFocus
+          placeholder={t("label.whatAreYouLookingFor")}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              onClose();
+            }
+          }}
+          slotProps={{
+            input: {
+              startAdornment: (
+                <InputAdornment position="start">
+                  <Search />
+                </InputAdornment>
+              ),
+              endAdornment: (
+                <InputAdornment position="end">
+                  <Button
+                    size="small"
+                    variant="text"
+                    component="kbd"
+                    className="kbc-button kbc-button-dark"
+                    onClick={onClose}
+                  >
+                    <span>Esc</span>
+                  </Button>
+                </InputAdornment>
+              ),
+            },
+          }}
+        />
+
+        <ErrorBoundary
+          fallbackRender={(errorProps) => (
+            <LabeledRetryErrorFallback
+              {...errorProps}
+              label={t("error.unableToFindLayers")}
+            />
+          )}
+        >
+          <Suspense
+            fallback={
+              <List
+                dense
+                disablePadding
+                sx={{ overflowY: "auto", maxHeight: "75dvh" }}
+              >
+                <ListItem>
+                  <Skeleton width="100%" height="40px" />
+                </ListItem>
+                <ListItem>
+                  <Skeleton width="100%" height="40px" />
+                </ListItem>
+                <ListItem>
+                  <Skeleton width="100%" height="40px" />
+                </ListItem>
+                <ListItem>
+                  <Skeleton width="100%" height="40px" />
+                </ListItem>
+              </List>
+            }
+          >
+            <DataLoader query={deboundedQeuery} />
+          </Suspense>
+        </ErrorBoundary>
+      </Styles>
+    </>
+  );
+}
+
+function DataLoader(props: Pick<Props, "query">) {
+  const { query } = props;
+  const { t } = useTranslation();
+  const { sl } = useSearch({ from: "/_layout/maps/" });
+  const navigate = useNavigate();
+  const { data: layers } = useLayers({
+    filter: query,
+    offset: 0,
+    limit: 15,
+  });
+
+  return (
+    <List dense disablePadding>
+      <AnimatePresence>
+        {(layers.data || []).length === 0 && (
+          <ListItem>
+            <ListItemText primary={t("error.unableToFindLayers")} />
+          </ListItem>
+        )}
+        {(layers.data || []).map((l) => (
+          <MotionListItem
+            key={l.id}
+            layout
+            secondaryAction={
+              sl.includes(l.id) && (
+                <IconButton
+                  size="small"
+                  edge="end"
+                  onClick={() =>
+                    navigate({
+                      to: ".",
+                      search: (prev) => ({
+                        ...prev,
+                        sl: (prev.sl || []).includes(l.id)
+                          ? [...(prev.sl || []).filter((id) => id !== l.id)]
+                          : [...(prev.sl || []), l.id],
+                      }),
+                    })
+                  }
+                >
+                  <VisibilityOffOutlined fontSize="small" />
+                </IconButton>
+              )
+            }
+          >
+            <ListItemButton
+              onClick={() =>
+                navigate({
+                  to: ".",
+                  search: (prev) => ({
+                    ...prev,
+                    sl: (prev.sl || []).includes(l.id)
+                      ? [...(prev.sl || []).filter((id) => id !== l.id)]
+                      : [...(prev.sl || []), l.id],
+                  }),
+                })
+              }
+            >
+              <ListItemText primary={l.effectiveLabel} />
+            </ListItemButton>
+          </MotionListItem>
+        ))}
+      </AnimatePresence>
+    </List>
+  );
+}
+
+const Styles = styled(Paper)`
+  border-radius: ${({ theme }) => theme.spacing(1.5)};
+  padding: ${({ theme }) => theme.spacing(2)};
+  &.popover-container {
+    position: fixed;
+    top: 20dvw;
+    left: 20dvw;
+    right: 20dvw;
+    max-height: 60dvh;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: 1fr;
+    z-index: ${({ theme }) => theme.zIndex.modal + 1};
+
+    & > .MuiList-root {
+      overflow-y: auto;
+    }
+  }
+` as typeof Paper;

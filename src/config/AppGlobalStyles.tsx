@@ -1,4 +1,4 @@
-import { darken, useTheme } from "@mui/material";
+import { alpha, darken, useTheme } from "@mui/material";
 import GlobalStyles from "@mui/material/GlobalStyles";
 import { css } from "@emotion/react";
 
@@ -66,11 +66,39 @@ export const AppGlobalStyles = () => {
           strong.MuiTypography-root {
             font-weight: 900;
           }
-          .mapboxgl-ctrl:empty {
+          .maplibregl-ctrl:empty {
             display: none;
           }
           .maplibregl-ctrl button:not(:disabled):hover {
             background-color: inherit;
+          }
+          kbd,
+          &kbd.MuiButton-root {
+            border: 1px solid
+              ${alpha(
+                theme.palette.getContrastText(theme.palette.primary.main),
+                0.6
+              )};
+            color: ${theme.palette.getContrastText(theme.palette.primary.main)};
+            min-width: unset;
+            line-height: 1;
+            border-radius: ${theme.spacing(1)};
+            font-size: 0.7rem;
+            font-weight: 700;
+            font-family: Menlo, Courier;
+            & > span {
+              transform: translateY(1.25px);
+            }
+          }
+          .backdrop-blur {
+            content: "";
+            display: block;
+            position: fixed;
+            inset: 0;
+            background: #1a1e2399;
+            backdrop-filter: blur(2px); // saturate(150%);
+            z-index: ${theme.zIndex.modal};
+            background-clip: padding-box;
           }
         `.styles
       }

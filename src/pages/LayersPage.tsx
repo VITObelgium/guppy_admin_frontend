@@ -43,6 +43,7 @@ export function LayersPage(props: Props) {
       </div>
       <TableContainer>
         <ErrorBoundary
+          key={query}
           fallbackRender={(errorProps) => (
             <SimpleTableBoundaryWrapper columns={columns} sortKEY="unset">
               <LabeledRetryErrorFallback

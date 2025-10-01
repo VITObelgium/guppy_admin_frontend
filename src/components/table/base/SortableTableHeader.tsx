@@ -8,7 +8,7 @@ import {
   type TableCellProps,
 } from "@mui/material";
 
-import { TableSort, type SortDirection } from "types/types";
+import { TableSort, type SortDirection } from "types/table";
 import { cycleState } from "utils/ArrayUtils";
 
 export interface SortableColumn<T> {

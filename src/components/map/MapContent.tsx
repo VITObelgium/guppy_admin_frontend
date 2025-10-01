@@ -1,6 +1,8 @@
 import type { ComponentPropsWithRef, ReactNode } from "react";
 import MaplibreMap, { type MapLayerMouseEvent } from "react-map-gl/maplibre";
 
+import { flandersBounds, useSelectedMapStyle } from "hooks/mapHooks";
+
 interface Props extends ComponentPropsWithRef<typeof MaplibreMap> {
   className?: string;
   children?: ReactNode | ReactNode[];
@@ -8,6 +10,7 @@ interface Props extends ComponentPropsWithRef<typeof MaplibreMap> {
 
 export function MapContent(props: Props) {
   const { children = null, className, ref, ...mapProps } = props;
+  const mapStyle = useSelectedMapStyle();
 
   function onMouseEnter(e: MapLayerMouseEvent) {
     e.target.getCanvas().style.cursor = "pointer";
@@ -21,7 +24,8 @@ export function MapContent(props: Props) {
       id="map-container"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
-      mapStyle="https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
+      mapStyle={mapStyle}
+      initialViewState={{ bounds: flandersBounds }}
       {...mapProps}
       ref={(r) => {
         const filteredClassNames = (className || "")

@@ -1,9 +1,14 @@
-import { AppBar, styled, Toolbar, Typography } from "@mui/material";
+import { Brightness4Outlined, Brightness7 } from "@mui/icons-material";
+import { AppBar, IconButton, styled, Toolbar, Typography } from "@mui/material";
 
 import { useTranslation } from "react-i18next";
 
+import { useThemeContext } from "hooks/mediaHooks";
+
 export function Header() {
   const { t } = useTranslation();
+  const { themeColorMode: mode, changeThemeMode: setThemeMode } =
+    useThemeContext();
   return (
     <StyledAppBar component="header">
       <Toolbar>
@@ -383,6 +388,18 @@ export function Header() {
           </g>
         </svg>
         <Typography>{t("title.globalTitle")}</Typography>
+        <IconButton
+          size="large"
+          edge="end"
+          onClick={() => setThemeMode()}
+          color="inherit"
+        >
+          {mode === "light" ? (
+            <Brightness4Outlined color="inherit" />
+          ) : (
+            <Brightness7 color="inherit" />
+          )}
+        </IconButton>
       </Toolbar>
     </StyledAppBar>
   );
@@ -392,12 +409,17 @@ const StyledAppBar = styled(AppBar)`
   & > .MuiToolbar-root {
     display: flex;
     gap: ${({ theme }) => theme.spacing(2)};
+    & > .MuiButtonBase-root {
+      color: ${({ theme }) =>
+        theme.palette.getContrastText(theme.palette.primary.main)};
+    }
     & > svg {
       max-height: 30px;
       border-radius: 15px;
     }
     & > .MuiTypography-root {
       font-family: GT Flexa;
+      flex: 1;
     }
   }
 ` as unknown as typeof AppBar;

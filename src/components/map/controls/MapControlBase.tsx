@@ -49,5 +49,9 @@ export function MapControlBase(props: Props) {
   );
 
   if (!wrapper) return null;
-  return <Portal container={wrapper}>{children}</Portal>;
+  return (
+    <Portal key={`control-base-uuid-${uuid}`} container={wrapper}>
+      {children}
+    </Portal>
+  );
 }

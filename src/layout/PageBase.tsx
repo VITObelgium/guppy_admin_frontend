@@ -7,12 +7,13 @@ export const PageBase = styled("main")`
   display: grid;
   grid-template-columns: 1fr;
   grid-template-rows: 1fr;
+  background-color: ${({ theme }) => theme.palette.background.paper};
 
-  &:after {
+  &:before {
     background: url(${logo}) no-repeat bottom right;
     background-position: bottom -150px left -150px;
     content: "";
-    position: absolute;
+    position: fixed;
     inset: 0;
     opacity: 0.03;
     pointer-events: none;

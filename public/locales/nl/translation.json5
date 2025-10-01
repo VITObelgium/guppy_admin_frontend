@@ -37,6 +37,9 @@
     key: 'Laag identificatie',
     chooseAFile: 'Kies een bestand',
     close: 'Sluiten',
+    searchLayers: 'Type om te zooeken',
+    url: 'URL',
+    whatAreYouLookingFor: 'Wat ben je aan het zoeken?',
   },
   title: {
     brand: 'VITO',
@@ -45,6 +48,7 @@
   error: {
     oopsSomethingWentWrong: 'Oeps, er ging iets mis',
     unableToLoadLayer: 'Kon de laag niet laden.',
+    unableToFindLayers: 'Kon geen lagen vinden.',
   },
   message: {
     copyDataPath: 'Kopieer bestands locatie',

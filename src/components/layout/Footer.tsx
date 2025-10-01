@@ -44,7 +44,8 @@ const Styles = styled(Toolbar)`
 
   &,
   & > .MuiTypography-root {
-    color: ${({ theme }) => theme.palette.common.white};
+    color: ${({ theme }) =>
+      theme.palette.getContrastText(theme.palette.primary.main)};
   }
   .align-right {
     margin-left: auto;

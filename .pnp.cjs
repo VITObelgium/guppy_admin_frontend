@@ -31,6 +31,7 @@ const RAW_RUNTIME_STATE =
           ["@emotion/react", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:11.14.0"],\
           ["@emotion/styled", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:11.14.1"],\
           ["@ianvs/prettier-plugin-sort-imports", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:4.7.0"],\
+          ["@mapbox/vector-tile", "npm:2.0.4"],\
           ["@mui/icons-material", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.3.2"],\
           ["@mui/material", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.3.2"],\
           ["@tanstack/react-form", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.19.4"],\
@@ -43,6 +44,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", "npm:24.3.1"],\
           ["@types/react", "npm:19.1.12"],\
           ["@types/react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.9"],\
+          ["@uidotdev/usehooks", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.4.1"],\
           ["@vitejs/plugin-basic-ssl", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.1.0"],\
           ["@vitejs/plugin-react", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.0.2"],\
           ["axios", "npm:1.11.0"],\
@@ -58,10 +60,12 @@ const RAW_RUNTIME_STATE =
           ["maplibre-gl", "npm:5.7.1"],\
           ["motion", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:12.23.18"],\
           ["notistack", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:3.0.2"],\
+          ["pbf", "npm:4.0.1"],\
           ["prettier", "npm:3.6.2"],\
           ["react", "npm:19.1.1"],\
           ["react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.1"],\
           ["react-error-boundary", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:6.0.0"],\
+          ["react-hotkeys-hook", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.0"],\
           ["react-i18next", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:15.7.3"],\
           ["react-json-pretty", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.2.0"],\
           ["react-map-gl", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:8.0.4"],\
@@ -3367,6 +3371,32 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@uidotdev/usehooks", [\
+      ["npm:2.4.1", {\
+        "packageLocation": "./.yarn/cache/@uidotdev-usehooks-npm-2.4.1-c11868da60-7f2e1dcfca.zip/node_modules/@uidotdev/usehooks/",\
+        "packageDependencies": [\
+          ["@uidotdev/usehooks", "npm:2.4.1"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.4.1", {\
+        "packageLocation": "./.yarn/__virtual__/@uidotdev-usehooks-virtual-4c7a9a4787/0/cache/@uidotdev-usehooks-npm-2.4.1-c11868da60-7f2e1dcfca.zip/node_modules/@uidotdev/usehooks/",\
+        "packageDependencies": [\
+          ["@types/react", "npm:19.1.12"],\
+          ["@types/react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.9"],\
+          ["@uidotdev/usehooks", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.4.1"],\
+          ["react", "npm:19.1.1"],\
+          ["react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.1"]\
+        ],\
+        "packagePeers": [\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@vis.gl/react-mapbox", [\
       ["npm:8.0.4", {\
         "packageLocation": "./.yarn/cache/@vis.gl-react-mapbox-npm-8.0.4-2c9821d3f8-0d5223c4dc.zip/node_modules/@vis.gl/react-mapbox/",\
@@ -4809,6 +4839,7 @@ const RAW_RUNTIME_STATE =
           ["@emotion/react", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:11.14.0"],\
           ["@emotion/styled", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:11.14.1"],\
           ["@ianvs/prettier-plugin-sort-imports", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:4.7.0"],\
+          ["@mapbox/vector-tile", "npm:2.0.4"],\
           ["@mui/icons-material", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.3.2"],\
           ["@mui/material", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.3.2"],\
           ["@tanstack/react-form", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.19.4"],\
@@ -4821,6 +4852,7 @@ const RAW_RUNTIME_STATE =
           ["@types/node", "npm:24.3.1"],\
           ["@types/react", "npm:19.1.12"],\
           ["@types/react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.9"],\
+          ["@uidotdev/usehooks", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.4.1"],\
           ["@vitejs/plugin-basic-ssl", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.1.0"],\
           ["@vitejs/plugin-react", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.0.2"],\
           ["axios", "npm:1.11.0"],\
@@ -4836,10 +4868,12 @@ const RAW_RUNTIME_STATE =
           ["maplibre-gl", "npm:5.7.1"],\
           ["motion", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:12.23.18"],\
           ["notistack", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:3.0.2"],\
+          ["pbf", "npm:4.0.1"],\
           ["prettier", "npm:3.6.2"],\
           ["react", "npm:19.1.1"],\
           ["react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.1"],\
           ["react-error-boundary", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:6.0.0"],\
+          ["react-hotkeys-hook", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.0"],\
           ["react-i18next", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:15.7.3"],\
           ["react-json-pretty", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.2.0"],\
           ["react-map-gl", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:8.0.4"],\
@@ -6119,6 +6153,32 @@ const RAW_RUNTIME_STATE =
         ],\
         "packagePeers": [\
           "@types/react",\
+          "react"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["react-hotkeys-hook", [\
+      ["npm:5.1.0", {\
+        "packageLocation": "./.yarn/cache/react-hotkeys-hook-npm-5.1.0-552ad12dfc-e912c0178f.zip/node_modules/react-hotkeys-hook/",\
+        "packageDependencies": [\
+          ["react-hotkeys-hook", "npm:5.1.0"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.0", {\
+        "packageLocation": "./.yarn/__virtual__/react-hotkeys-hook-virtual-b95be37af2/0/cache/react-hotkeys-hook-npm-5.1.0-552ad12dfc-e912c0178f.zip/node_modules/react-hotkeys-hook/",\
+        "packageDependencies": [\
+          ["@types/react", "npm:19.1.12"],\
+          ["@types/react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.9"],\
+          ["react", "npm:19.1.1"],\
+          ["react-dom", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:19.1.1"],\
+          ["react-hotkeys-hook", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.0"]\
+        ],\
+        "packagePeers": [\
+          "@types/react-dom",\
+          "@types/react",\
+          "react-dom",\
           "react"\
         ],\
         "linkType": "HARD"\

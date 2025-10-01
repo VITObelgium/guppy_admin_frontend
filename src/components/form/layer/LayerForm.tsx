@@ -4,6 +4,7 @@ import {
   InputAdornment,
   Radio,
   RadioGroup,
+  TextField,
   Typography,
 } from "@mui/material";
 import { useStore } from "@tanstack/react-form";
@@ -11,7 +12,7 @@ import { JsonEditor } from "json-edit-react";
 
 import { useTranslation } from "react-i18next";
 
-import { useLayerForm } from "hooks/layerHooks";
+import { useLayerForm, useMapLayerType } from "hooks/layerHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
 import { CopyToClipboard } from "components/layer/CopyToClipboard";
@@ -28,6 +29,7 @@ interface Props {
 export function LayerForm(props: Props) {
   const { title, submitText, item: layer, onSubmit } = props;
   const { t } = useTranslation();
+  const { mapLayerTypeToURL } = useMapLayerType();
   const formApi = useLayerForm(onSubmit, layer, onInvalid);
   const { AppField, handleSubmit, setFieldValue, store } = formApi;
   const { isFormValid, isDirty } = useStore(store);
@@ -49,10 +51,10 @@ export function LayerForm(props: Props) {
     >
       <Typography variant="h5" className="span-all title">
         <span>{title}</span>
-        <RouterLinkButton to="..">
+        <RouterLinkButton to=".." color="secondary">
           {isDirty ? t("label.cancel") : t("label.close")}
         </RouterLinkButton>
-        <Button variant="contained" type="submit">
+        <Button variant="contained" color="secondary" type="submit">
           {submitText}
         </Button>
       </Typography>
@@ -68,6 +70,24 @@ export function LayerForm(props: Props) {
       <AppField name="label">
         {({ TextField }) => <TextField name="label" label={t("label.name")} />}
       </AppField>
+      <TextField
+        className="span-all"
+        label={t("label.url")}
+        value={mapLayerTypeToURL(layer)}
+        slotProps={{
+          htmlInput: { readOnly: true },
+          input: {
+            endAdornment: (
+              <InputAdornment position="end">
+                <CopyToClipboard
+                  tooltip=""
+                  copyText={mapLayerTypeToURL(layer)}
+                />
+              </InputAdornment>
+            ),
+          },
+        }}
+      />
       <AppField name="filePath">
         {({ TextField, state }) => (
           <TextField

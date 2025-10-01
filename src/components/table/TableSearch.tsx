@@ -46,12 +46,13 @@ export function TableSearch(props: Props) {
             <InputAdornment position="end">
               <IconButton
                 size="small"
+                color="inherit"
                 onClick={() => {
                   if (field && field.current) field.current.value = "";
                   onParentChange("");
                 }}
               >
-                <Close fontSize="small" />
+                <Close fontSize="small" color="inherit" />
               </IconButton>
             </InputAdornment>
           ) : undefined,
@@ -64,8 +65,11 @@ export function TableSearch(props: Props) {
 const Styles = styled(TextField)`
   min-width: 30%;
   align-self: flex-start;
-  .MuiInputBase-root {
+  & > .MuiInputBase-root {
     background-color: white;
+    & > .MuiInputAdornment-root {
+      color: ${({ theme }) => theme.palette.text.secondary};
+    }
   }
   fieldset {
     border: none;
