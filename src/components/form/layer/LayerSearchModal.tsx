@@ -38,18 +38,12 @@ const modalVariants = {
     scale: 0.85,
     blur: 6,
     y: -10,
-    duration: 0.03,
-    type: "spring",
-    bounce: 0,
   },
   visible: {
     opacity: 1,
     scale: 1,
     blur: 0,
     y: 0,
-    duration: 0.13,
-    type: "spring",
-    bounce: 0,
   },
 };
 
@@ -80,6 +74,10 @@ export function LayerSearchModal(props: Props) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        transition={{
+          ease: "easeOut",
+          duration: 0.1,
+        }}
       />
       <Styles
         component={motion.div}
@@ -90,6 +88,10 @@ export function LayerSearchModal(props: Props) {
         exit="hidden"
         square={false}
         elevation={4}
+        transition={{
+          ease: "easeOut",
+          duration: 0.1,
+        }}
       >
         <TextField
           size="medium"
@@ -235,7 +237,7 @@ function DataLoader(props: Pick<Props, "query">) {
 
 const Styles = styled(Paper)`
   border-radius: ${({ theme }) => theme.spacing(1.5)};
-  
+
   &.popover-container {
     position: fixed;
     top: 10dvw;
@@ -252,22 +254,18 @@ const Styles = styled(Paper)`
     }
   }
 
-
   .MuiTextField-root {
     margin-bottom: ${({ theme }) => theme.spacing(1)};
     .MuiInputBase-root {
       padding: ${({ theme }) => theme.spacing(0.5, 4)};
       fieldset {
-      border: none;
-      border-radius: 0;
-      border-bottom: 1px solid ${({ theme }) => theme.palette.primary.light};
-    }
+        border: none;
+        border-radius: 0;
+        border-bottom: 1px solid ${({ theme }) => theme.palette.primary.light};
+      }
       &.Mui-focused fieldset {
         border-bottom: 1px solid ${({ theme }) => theme.palette.primary.light};
       }
-     
     }
-   
-
   }
 ` as typeof Paper;
