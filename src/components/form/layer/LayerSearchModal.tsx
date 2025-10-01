@@ -234,7 +234,7 @@ const Styles = styled(Paper)`
   padding: ${({ theme }) => theme.spacing(2)};
   &.popover-container {
     position: fixed;
-    top: 20dvw;
+    top: 10dvw;
     left: 20dvw;
     right: 20dvw;
     max-height: 60dvh;

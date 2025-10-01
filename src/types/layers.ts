@@ -1,4 +1,4 @@
-interface Layer {
+export interface Layer {
   dataPath: string;
   effectiveLabel: string;
   filePath: string;
@@ -10,7 +10,7 @@ interface Layer {
   metadata: { [key: string]: string };
 }
 
-interface UploadLayer {
+export interface UploadLayer {
   layerName: string;
   layerLabel: string;
   metadata: { [key: string]: string };
@@ -18,4 +18,12 @@ interface UploadLayer {
   maxZoom: number;
   data: File | null;
   file: File | null;
+}
+
+export interface TileRecord {
+  count: number;
+  layerName: string;
+  x: number;
+  y: number;
+  z: number;
 }

@@ -40,6 +40,7 @@ const RAW_RUNTIME_STATE =
           ["@tanstack/router-core", "npm:1.131.36"],\
           ["@tanstack/router-devtools", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.131.36"],\
           ["@tanstack/router-plugin", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.131.36"],\
+          ["@types/geojson", "npm:7946.0.16"],\
           ["@types/lodash-es", "npm:4.17.12"],\
           ["@types/node", "npm:24.3.1"],\
           ["@types/react", "npm:19.1.12"],\
@@ -4848,6 +4849,7 @@ const RAW_RUNTIME_STATE =
           ["@tanstack/router-core", "npm:1.131.36"],\
           ["@tanstack/router-devtools", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.131.36"],\
           ["@tanstack/router-plugin", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:1.131.36"],\
+          ["@types/geojson", "npm:7946.0.16"],\
           ["@types/lodash-es", "npm:4.17.12"],\
           ["@types/node", "npm:24.3.1"],\
           ["@types/react", "npm:19.1.12"],\

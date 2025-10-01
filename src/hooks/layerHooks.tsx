@@ -17,6 +17,7 @@ import { useAppForm } from "hooks/formHooks";
 import { useCurrentDomain, useThemeContext } from "hooks/mediaHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
+import type { Layer, TileRecord, UploadLayer } from "types/layers";
 import type { PagedFilterQuery } from "types/query";
 import type { PagedResult } from "types/table";
 import { LayerUtils } from "utils/LayerUtils";
@@ -62,6 +63,19 @@ export function useLayer(name: string) {
   }
   return useSuspenseQuery({
     queryKey: ["layers", name],
+    queryFn,
+  });
+}
+
+export function useLayerStats(name: string) {
+  async function queryFn() {
+    const response = await axios.get<TileRecord>(
+      `/guppy/admin/tilestats/layerName=${name}&limit=1000`
+    );
+    return response.data;
+  }
+  return useSuspenseQuery({
+    queryKey: ["layers", "stats", name],
     queryFn,
   });
 }
