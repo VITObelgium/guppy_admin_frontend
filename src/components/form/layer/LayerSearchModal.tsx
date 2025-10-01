@@ -229,7 +229,7 @@ function DataLoader(props: Pick<Props, "query">) {
 
 const Styles = styled(Paper)`
   border-radius: ${({ theme }) => theme.spacing(1.5)};
-  padding: ${({ theme }) => theme.spacing(2)};
+  
   &.popover-container {
     position: fixed;
     top: 10dvw;
@@ -244,5 +244,24 @@ const Styles = styled(Paper)`
     & > .MuiList-root {
       overflow-y: auto;
     }
+  }
+
+
+  .MuiTextField-root {
+    margin-bottom: ${({ theme }) => theme.spacing(1)};
+    .MuiInputBase-root {
+      padding: ${({ theme }) => theme.spacing(0.5, 4)};
+      fieldset {
+      border: none;
+      border-radius: 0;
+      border-bottom: 1px solid ${({ theme }) => theme.palette.primary.light};
+    }
+      &.Mui-focused fieldset {
+        border-bottom: 1px solid ${({ theme }) => theme.palette.primary.light};
+      }
+     
+    }
+   
+
   }
 ` as typeof Paper;
