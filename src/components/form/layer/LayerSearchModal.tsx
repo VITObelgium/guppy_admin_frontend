@@ -1,4 +1,10 @@
-import { Suspense, type HTMLAttributes } from "react";
+import {
+  Suspense,
+  useState,
+  type Dispatch,
+  type HTMLAttributes,
+  type SetStateAction,
+} from "react";
 import { Search, VisibilityOffOutlined } from "@mui/icons-material";
 import {
   Button,
@@ -23,6 +29,7 @@ import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { useLayers } from "hooks/layerHooks";
 
+import { cycleIndex } from "utils/ArrayUtils";
 import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 
 interface Props extends HTMLAttributes<HTMLDivElement> {
@@ -50,6 +57,7 @@ const modalVariants = {
 export function LayerSearchModal(props: Props) {
   const { setOpen, query, setQuery } = props;
   const { t } = useTranslation();
+  const [selectedIndex, setSelectedIndex] = useState(0);
 
   const deboundedQeuery = useDebounce(query, 300);
   useHotkeys(
@@ -99,7 +107,10 @@ export function LayerSearchModal(props: Props) {
           fullWidth
           autoFocus
           placeholder={t("label.whatAreYouLookingFor")}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelectedIndex(0);
+          }}
           onKeyDown={(e) => {
             if (e.key === "Escape") {
               e.stopPropagation();
@@ -160,7 +171,11 @@ export function LayerSearchModal(props: Props) {
               </List>
             }
           >
-            <DataLoader query={deboundedQeuery} />
+            <DataLoader
+              query={deboundedQeuery}
+              setSelectedIndex={setSelectedIndex}
+              selectedIndex={selectedIndex}
+            />
           </Suspense>
         </ErrorBoundary>
       </Styles>
@@ -168,8 +183,13 @@ export function LayerSearchModal(props: Props) {
   );
 }
 
-function DataLoader(props: Pick<Props, "query">) {
-  const { query } = props;
+interface DataLoaderProps extends Pick<Props, "query"> {
+  setSelectedIndex: Dispatch<SetStateAction<number>>;
+  selectedIndex: number;
+}
+
+function DataLoader(props: DataLoaderProps) {
+  const { query, setSelectedIndex, selectedIndex } = props;
   const { t } = useTranslation();
   const { sl } = useSearch({ from: "/_layout/maps/" });
   const navigate = useNavigate();
@@ -179,6 +199,41 @@ function DataLoader(props: Pick<Props, "query">) {
     limit: 15,
   });
 
+  useHotkeys(
+    ["ArrowDown", "ArrowUp"],
+    (e) => {
+      e.preventDefault();
+      setSelectedIndex((prev) =>
+        cycleIndex(
+          layers.data.length,
+          prev,
+          e.key === "ArrowDown" ? "down" : "up"
+        )
+      );
+    },
+    { enableOnFormTags: ["INPUT"] }
+  );
+
+  useHotkeys(
+    "Enter",
+    (e) => {
+      e.preventDefault();
+      if (selectedIndex >= 0) {
+        const l = layers.data[selectedIndex];
+        navigate({
+          to: ".",
+          search: (prev) => ({
+            ...prev,
+            sl: (prev.sl || []).includes(l.id)
+              ? [...(prev.sl || []).filter((id) => id !== l.id)]
+              : [...(prev.sl || []), l.id],
+          }),
+        });
+      }
+    },
+    { enableOnFormTags: ["INPUT"] }
+  );
+
   return (
     <List dense disablePadding>
       <AnimatePresence>
@@ -187,8 +242,9 @@ function DataLoader(props: Pick<Props, "query">) {
             <ListItemText primary={t("error.unableToFindLayers")} />
           </ListItem>
         )}
-        {(layers.data || []).map((l) => (
+        {(layers.data || []).map((l, index) => (
           <MotionListItem
+            className={selectedIndex === index ? "Mui-selected" : ""}
             key={l.id}
             layout
             secondaryAction={
@@ -214,6 +270,12 @@ function DataLoader(props: Pick<Props, "query">) {
             }
           >
             <ListItemButton
+              ref={(ref) => {
+                if (selectedIndex === index)
+                  ref?.scrollIntoView({
+                    block: "nearest",
+                  });
+              }}
               onClick={() =>
                 navigate({
                   to: ".",
@@ -251,6 +313,9 @@ const Styles = styled(Paper)`
 
     & > .MuiList-root {
       overflow-y: auto;
+    }
+    .MuiListItem-root.Mui-selected {
+      background-color: ${({ theme }) => theme.palette.primary.light};
     }
   }
 
