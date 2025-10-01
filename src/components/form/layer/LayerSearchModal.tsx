@@ -58,7 +58,10 @@ export function LayerSearchModal(props: Props) {
   const { t } = useTranslation();
 
   const deboundedQeuery = useDebounce(query, 300);
-  useHotkeys("Escape", () => setOpen(false));
+  useHotkeys(["ctrl + k", "command + k", "Escape"], (e) => {
+    e.preventDefault();
+    onClose();
+  });
 
   function onClose() {
     setOpen(false);
