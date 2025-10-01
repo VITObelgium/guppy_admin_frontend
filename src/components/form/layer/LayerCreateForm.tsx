@@ -67,8 +67,10 @@ export function LayerCreateForm(props: Props) {
     >
       <Typography variant="h5" className="span-all title">
         <span>{title}</span>
-        <RouterLinkButton to="..">{t("label.cancel")}</RouterLinkButton>
-        <Button variant="contained" type="submit">
+        <RouterLinkButton to=".." color="secondary">
+          {t("label.cancel")}
+        </RouterLinkButton>
+        <Button variant="contained" type="submit" color="secondary">
           {submitText}
         </Button>
       </Typography>

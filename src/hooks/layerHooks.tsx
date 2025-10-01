@@ -2,6 +2,7 @@ import { Edit, Map, Panorama, ShapeLine } from "@mui/icons-material";
 import { Tooltip, Typography } from "@mui/material";
 import type { StandardSchemaV1 } from "@tanstack/react-form";
 import axios from "axios";
+import type { FeatureCollection } from "geojson";
 import z from "zod";
 
 import { useTranslation } from "react-i18next";
@@ -69,13 +70,97 @@ export function useLayer(name: string) {
 
 export function useLayerStats(name: string) {
   async function queryFn() {
-    const response = await axios.get<TileRecord>(
-      `/guppy/admin/tilestats/layerName=${name}&limit=1000`
+    const response = await axios.get<TileRecord[]>(
+      `/guppy/admin/tilestats?layerName=${name}&limit=1000`
     );
     return response.data;
   }
   return useSuspenseQuery({
     queryKey: ["layers", "stats", name],
+    queryFn,
+  });
+}
+
+export function useLayerStatsGeoJSON(name: string) {
+  const { data } = useLayerStats(name);
+
+  function tile2lon(x: number, z: number) {
+    return (x / Math.pow(2, z)) * 360 - 180;
+  }
+
+  function tile2lat(y: number, z: number) {
+    const n = Math.PI - (2 * Math.PI * y) / Math.pow(2, z);
+    return (180 / Math.PI) * Math.atan(Math.sinh(n));
+  }
+
+  function tileBBox(x: number, y: number, z: number) {
+    const west = tile2lon(x, z);
+    const east = tile2lon(x + 1, z);
+    const north = tile2lat(y, z);
+    const south = tile2lat(y + 1, z);
+    return { west, south, east, north };
+  }
+
+  function tileCenter(x: number, y: number, z: number): [number, number] {
+    const { west, south, east, north } = tileBBox(x, y, z);
+    return [(west + east) / 2, (south + north) / 2];
+  }
+
+  function tilesToGeoJSON(records: TileRecord[]): FeatureCollection {
+    const features: GeoJSON.Feature[] = [];
+
+    for (const r of records) {
+      const { west, south, east, north } = tileBBox(r.x, r.y, r.z);
+
+      // Polygon for the tile bounds (closed linear ring)
+      features.push({
+        type: "Feature",
+        geometry: {
+          type: "Polygon",
+          coordinates: [
+            [
+              [west, south],
+              [east, south],
+              [east, north],
+              [west, north],
+              [west, south],
+            ],
+          ],
+        },
+        properties: {
+          type: "tile",
+          count: r.count,
+          layerName: r.layerName,
+          x: r.x,
+          y: r.y,
+          z: r.z,
+        },
+      });
+
+      // Point for labeling at the tile center
+      const [cx, cy] = tileCenter(r.x, r.y, r.z);
+      features.push({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [cx, cy] },
+        properties: {
+          type: "label",
+          count: r.count,
+          layerName: r.layerName,
+          x: r.x,
+          y: r.y,
+          z: r.z,
+        },
+      });
+    }
+
+    return { type: "FeatureCollection", features };
+  }
+
+  async function queryFn() {
+    return Promise.resolve(tilesToGeoJSON(data || []));
+  }
+  return useSuspenseQuery({
+    queryKey: ["layers", "stats", name, `${data?.length || 0}`],
     queryFn,
   });
 }

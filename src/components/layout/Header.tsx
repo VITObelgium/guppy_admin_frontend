@@ -418,7 +418,21 @@ const StyledAppBar = styled(AppBar)`
       border-radius: 15px;
     }
     & > .MuiTypography-root {
-      font-family: GT Flexa;
+      font-family:
+        GT Flexa,
+        Avenir LT Std,
+        avenir next,
+        avenir,
+        -apple-system,
+        BlinkMacSystemFont,
+        segoe ui,
+        helvetica neue,
+        helvetica,
+        Ubuntu,
+        roboto,
+        noto,
+        arial,
+        sans-serif;
       flex: 1;
     }
   }

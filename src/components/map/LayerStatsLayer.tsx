@@ -1,90 +1,81 @@
-import type { FeatureCollection } from "geojson";
-import type { LngLatLike } from "maplibre-gl";
-import { Layer, Source } from "react-map-gl/maplibre";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import type { MapLibreEvent } from "maplibre-gl";
+import { ErrorBoundary } from "react-error-boundary";
+import { Layer, Source, useMap } from "react-map-gl/maplibre";
 
-import type { TileRecord } from "types/layers";
+import { useLayerStats, useLayerStatsGeoJSON } from "hooks/layerHooks";
+import { useThemeContext } from "hooks/mediaHooks";
 
 interface Props {
-  data: TileRecord[];
-  initialCenter?: LngLatLike;
-  initialZoom?: number;
+  layerName: string;
 }
 
 export function LayerStatsLayer(props: Props) {
-  const { data } = props;
-  const geojson = tilesToGeoJSON(data);
+  return (
+    <ErrorBoundary fallbackRender={() => null}>
+      <Suspense>
+        <DataLoader {...props} />
+      </Suspense>
+    </ErrorBoundary>
+  );
+}
 
-  function tile2lon(x: number, z: number) {
-    return (x / Math.pow(2, z)) * 360 - 180;
-  }
+function DataLoader(props: Props) {
+  const { layerName } = props;
+  const { themeColorMode: mode } = useThemeContext();
+  const { data } = useLayerStats(layerName);
+  const { data: geojson } = useLayerStatsGeoJSON(layerName);
+  const { current: map } = useMap(); // assumes you're rendering inside <Map> provider
+  const [z, setZ] = useState(map ? Math.floor(map.getZoom()) : 0);
+  // Compute min/max for tiles at the current zoom
+  const minMax = useMemo(
+    () =>
+      (data || []).reduce(
+        (acc, rec) => {
+          if (rec.z === z) {
+            if (rec.count < acc.min) acc.min = rec.count;
+            if (rec.count > acc.max) acc.max = rec.count;
+          }
+          if (rec.z < acc.minZoom) acc.minZoom = rec.z;
+          if (rec.z > acc.maxZoom) acc.maxZoom = rec.z;
 
-  function tile2lat(y: number, z: number) {
-    const n = Math.PI - (2 * Math.PI * y) / Math.pow(2, z);
-    return (180 / Math.PI) * Math.atan(Math.sinh(n));
-  }
-
-  function tileBBox(x: number, y: number, z: number) {
-    const west = tile2lon(x, z);
-    const east = tile2lon(x + 1, z);
-    const north = tile2lat(y, z);
-    const south = tile2lat(y + 1, z);
-    return { west, south, east, north };
-  }
-
-  function tileCenter(x: number, y: number, z: number): [number, number] {
-    const { west, south, east, north } = tileBBox(x, y, z);
-    return [(west + east) / 2, (south + north) / 2];
-  }
-
-  function tilesToGeoJSON(records: TileRecord[]): FeatureCollection {
-    const features: GeoJSON.Feature[] = [];
-
-    for (const r of records) {
-      const { west, south, east, north } = tileBBox(r.x, r.y, r.z);
-
-      // Polygon for the tile bounds (closed linear ring)
-      features.push({
-        type: "Feature",
-        geometry: {
-          type: "Polygon",
-          coordinates: [
-            [
-              [west, south],
-              [east, south],
-              [east, north],
-              [west, north],
-              [west, south],
-            ],
-          ],
+          return acc;
         },
-        properties: {
-          type: "tile",
-          count: r.count,
-          layerName: r.layerName,
-          x: r.x,
-          y: r.y,
-          z: r.z,
-        },
-      });
 
-      // Point for labeling at the tile center
-      const [cx, cy] = tileCenter(r.x, r.y, r.z);
-      features.push({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [cx, cy] },
-        properties: {
-          type: "label",
-          count: r.count,
-          layerName: r.layerName,
-          x: r.x,
-          y: r.y,
-          z: r.z,
-        },
-      });
-    }
+        {
+          min: Number.POSITIVE_INFINITY,
+          max: Number.NEGATIVE_INFINITY,
+          minZoom: Number.POSITIVE_INFINITY,
+          maxZoom: Number.NEGATIVE_INFINITY,
+        }
+      ),
+    [data, z]
+  );
 
-    return { type: "FeatureCollection", features };
-  }
+  useEffect(() => {
+    if (!map) return;
+    const zoomDelta = 3;
+    const onZoom = (
+      e: MapLibreEvent<MouseEvent | TouchEvent | WheelEvent | undefined>
+    ) => {
+      const current = Math.min(
+        Math.max(Math.floor(e.target.getZoom()), minMax.minZoom),
+        minMax.maxZoom
+      );
+      if (current < minMax.maxZoom - zoomDelta) {
+        setZ(current + zoomDelta);
+      } else if (current > minMax.minZoom - zoomDelta) {
+        setZ(current + zoomDelta);
+      } else setZ(current);
+      map.off("idle", onZoom);
+    };
+    map.on("zoom", onZoom);
+    map.on("idle", onZoom);
+
+    return () => {
+      map.off("zoom", onZoom);
+    };
+  }, [map, minMax]);
 
   return (
     <Source type="geojson" data={geojson}>
@@ -96,8 +87,10 @@ export function LayerStatsLayer(props: Props) {
           "all",
           ["==", ["get", "type"], "tile"],
           ["==", ["geometry-type"], "Polygon"],
+          ["==", ["get", "z"], z],
         ]}
         paint={{
+          "line-color": mode === "dark" ? "#ffffffcf" : "#1e1e50d8",
           "line-width": 1.5,
           "line-opacity": 0.9,
         }}
@@ -111,9 +104,24 @@ export function LayerStatsLayer(props: Props) {
           "all",
           ["==", ["get", "type"], "tile"],
           ["==", ["geometry-type"], "Polygon"],
+          ["==", ["get", "z"], z],
         ]}
         paint={{
-          "fill-opacity": 0.08,
+          "fill-color": [
+            "case",
+            ["!", ["has", "count"]],
+            mode === "dark" ? "#ffffffcf" : "#1e1e50d8",
+            [
+              "interpolate",
+              ["linear"],
+              ["coalesce", ["to-number", ["get", "count"]], minMax.min],
+              minMax.min,
+              "#f39c12",
+              minMax.max + 1,
+              "#2ecc71",
+            ],
+          ],
+          "fill-opacity": 0.18,
         }}
       />
       <Layer
@@ -124,10 +132,11 @@ export function LayerStatsLayer(props: Props) {
           "all",
           ["==", ["get", "type"], "label"],
           ["==", ["geometry-type"], "Point"],
+          ["==", ["get", "z"], z],
         ]}
         layout={{
           "text-field": ["to-string", ["get", "count"]],
-          "text-size": 14,
+          "text-size": 18,
           "text-allow-overlap": true,
         }}
         paint={{

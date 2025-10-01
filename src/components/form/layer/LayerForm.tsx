@@ -1,9 +1,11 @@
+import { Map } from "@mui/icons-material";
 import {
   Button,
   FormControlLabel,
   InputAdornment,
   Radio,
   RadioGroup,
+  styled,
   TextField,
   Typography,
 } from "@mui/material";
@@ -13,11 +15,13 @@ import { JsonEditor } from "json-edit-react";
 import { useTranslation } from "react-i18next";
 
 import { useLayerForm, useMapLayerType } from "hooks/layerHooks";
+import { useThemeContext } from "hooks/mediaHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
 import type { Layer } from "types/layers";
 import { CopyToClipboard } from "components/layer/CopyToClipboard";
 import { DeleteLayerIconButton } from "components/layer/DeleteLayerIconButton";
+import { LayerStatsLayer } from "components/map/LayerStatsLayer";
 import { MapContent } from "components/map/MapContent";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
 
@@ -31,6 +35,7 @@ interface Props {
 export function LayerForm(props: Props) {
   const { title, submitText, item: layer, onSubmit } = props;
   const { t } = useTranslation();
+  const { themeColorMode: mode } = useThemeContext();
   const { mapLayerTypeToURL } = useMapLayerType();
   const formApi = useLayerForm(onSubmit, layer, onInvalid);
   const { AppField, handleSubmit, setFieldValue, store } = formApi;
@@ -43,7 +48,7 @@ export function LayerForm(props: Props) {
   }
 
   return (
-    <form
+    <Styles
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -128,6 +133,7 @@ export function LayerForm(props: Props) {
       </AppField>
       <RadioGroup
         row
+        className="span-2"
         onChange={(_e, value) => {
           if (value === "rgb") setFieldValue("isMbtile", false);
           else setFieldValue("isRgb", false);
@@ -156,6 +162,21 @@ export function LayerForm(props: Props) {
           )}
         </AppField>
       </RadioGroup>
+
+      <RouterLinkButton
+        to="/maps"
+        color="secondary"
+        search={(prev) => ({
+          ...prev,
+          sl: [layer.id],
+          bgl: mode == "dark" ? 1 : 2,
+        })}
+        sx={{ justifySelf: "end", alignSelf: "center" }}
+        size="small"
+        startIcon={<Map fontSize="small" />}
+      >
+        {t("label.viewOnMap")}
+      </RouterLinkButton>
       <AppField name="metadata">
         {({ setValue, state }) => (
           <div className="span-all">
@@ -170,12 +191,23 @@ export function LayerForm(props: Props) {
           </div>
         )}
       </AppField>
-      <MapContent></MapContent>
+      {layer.id > 0 && (
+        <MapContent className="map-view span-all">
+          <LayerStatsLayer layerName={layer.layerName} />
+        </MapContent>
+      )}
       <DeleteLayerIconButton
         name={layer.layerName}
         className="span-all"
         sx={{ alignSelf: "end", justifySelf: "end" }}
       />
-    </form>
+    </Styles>
   );
 }
+
+const Styles = styled("form")`
+  & > .map-view {
+    border-radius: 8px;
+    min-height: 40dvh;
+  }
+`;

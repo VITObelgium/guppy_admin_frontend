@@ -76,7 +76,7 @@ export function LayerSearchModal(props: Props) {
         exit={{ opacity: 0 }}
         transition={{
           ease: "easeOut",
-          duration: 0.1,
+          duration: 0.07,
         }}
       />
       <Styles
@@ -90,7 +90,7 @@ export function LayerSearchModal(props: Props) {
         elevation={4}
         transition={{
           ease: "easeOut",
-          duration: 0.1,
+          duration: 0.07,
         }}
       >
         <TextField

@@ -37,7 +37,11 @@ export function LayersPage(props: Props) {
           onChange={onQueryChange}
           placeholder={t("label.typeToSearch")}
         />
-        <RouterLinkButton to="/layers/new" startIcon={<AddToPhotos />}>
+        <RouterLinkButton
+          to="/layers/new"
+          startIcon={<AddToPhotos />}
+          color="secondary"
+        >
           {t("label.addLayer")}
         </RouterLinkButton>
       </div>
@@ -91,5 +95,6 @@ const Styles = styled(PageBase)`
     gap: ${({ theme }) => theme.spacing(1)};
     align-items: center;
     justify-content: space-between;
+    margin-bottom: ${({ theme }) => theme.spacing(1)};
   }
 `;
