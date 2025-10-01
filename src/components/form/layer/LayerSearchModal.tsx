@@ -58,10 +58,14 @@ export function LayerSearchModal(props: Props) {
   const { t } = useTranslation();
 
   const deboundedQeuery = useDebounce(query, 300);
-  useHotkeys(["ctrl + k", "command + k", "Escape"], (e) => {
-    e.preventDefault();
-    onClose();
-  });
+  useHotkeys(
+    ["ctrl + k", "meta + k", "Escape"],
+    (e) => {
+      e.preventDefault();
+      onClose();
+    },
+    { enableOnFormTags: ["INPUT"] }
+  );
 
   function onClose() {
     setOpen(false);
@@ -88,18 +92,12 @@ export function LayerSearchModal(props: Props) {
         elevation={4}
       >
         <TextField
-          size="small"
+          size="large"
           value={query}
           fullWidth
           autoFocus
           placeholder={t("label.whatAreYouLookingFor")}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.stopPropagation();
-              onClose();
-            }
-          }}
+          onChange={(e) => setQuery(e.target.value)}          
           slotProps={{
             input: {
               startAdornment: (
@@ -234,9 +232,9 @@ const Styles = styled(Paper)`
   padding: ${({ theme }) => theme.spacing(2)};
   &.popover-container {
     position: fixed;
-    top: 20dvw;
-    left: 20dvw;
-    right: 20dvw;
+    top: 10dvw;
+    left: 10dvw;
+    right: 10dvw;
     max-height: 60dvh;
     display: grid;
     grid-template-rows: auto 1fr;
