@@ -28,7 +28,7 @@ export function LayersControl(props: Props) {
   const [open, setOpen] = useState<boolean>(false);
   const [query, setQuery] = useState("");
   useHotkeys(
-    ["ctrl + k", "command + k"],
+    ["ctrl + k", "meta + k"],
     (e) => {
       e.preventDefault();
       setOpen((prev) => !prev);

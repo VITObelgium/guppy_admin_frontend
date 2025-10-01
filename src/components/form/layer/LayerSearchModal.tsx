@@ -58,10 +58,14 @@ export function LayerSearchModal(props: Props) {
   const { t } = useTranslation();
 
   const deboundedQeuery = useDebounce(query, 300);
-  useHotkeys(["ctrl + k", "command + k", "Escape"], (e) => {
-    e.preventDefault();
-    onClose();
-  });
+  useHotkeys(
+    ["ctrl + k", "meta + k", "Escape"],
+    (e) => {
+      e.preventDefault();
+      onClose();
+    },
+    { enableOnFormTags: ["INPUT"] }
+  );
 
   function onClose() {
     setOpen(false);
@@ -88,7 +92,7 @@ export function LayerSearchModal(props: Props) {
         elevation={4}
       >
         <TextField
-          size="small"
+          size="large"
           value={query}
           fullWidth
           autoFocus
