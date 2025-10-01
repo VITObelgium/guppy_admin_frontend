@@ -42,6 +42,9 @@
     whatAreYouLookingFor: 'Wat ben je aan het zoeken?',
     type: 'Type',
     viewOnMap: 'Bekijk op kaart',
+    noResultsFound: 'Geen resultaten gevonden',
+    rowsPerPage: 'Rijen per pagina',
+    itemsPerPage: 'Item per pagina',
   },
   title: {
     brand: 'VITO',
@@ -51,6 +54,7 @@
     oopsSomethingWentWrong: 'Oeps, er ging iets mis',
     unableToLoadLayer: 'Kon de laag niet laden.',
     unableToFindLayers: 'Kon geen lagen vinden.',
+    unableToLoadData: 'Oops er ging iets mis, je kan nogmaals proberen.',
   },
   message: {
     copyDataPath: 'Kopieer bestands locatie',

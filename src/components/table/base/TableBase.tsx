@@ -60,13 +60,13 @@ interface Props<T extends ObjectWithUniqueId>
 
 export function TableBase<T extends ObjectWithUniqueId>(props: Props<T>) {
   const { t } = useTranslation();
-  const { onUpdate, offset, limit, validLimits = [5, 10, 25, 50] } = props;
+  const { onUpdate, offset, limit, validLimits = [10, 25, 50, 100] } = props;
   const onDefaultPageChange = (_: unknown, page: number) =>
     onUpdate(page, limit);
   const onDefaultRowsPerPageChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { value } = event.target;
     const newLimit = closest(parseInt(value, 10));
-    onUpdate(offset, newLimit);
+    onUpdate(0, newLimit);
   };
 
   const {
@@ -80,7 +80,7 @@ export function TableBase<T extends ObjectWithUniqueId>(props: Props<T>) {
     onDoubleClick: onParentDoubleClick,
     CollapsibleRow,
     PaginationProps = {
-      rowsPerPageOptions: [5, 10, 25, 50, 100],
+      rowsPerPageOptions: [10, 25, 50, 100],
       onPageChange: onDefaultPageChange,
       onRowsPerPageChange: onDefaultRowsPerPageChange,
       labelRowsPerPage: t("label.rowsPerPage"),

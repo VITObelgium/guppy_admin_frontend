@@ -31,7 +31,7 @@ export function TableSearch(props: Props) {
     <Styles
       size="small"
       inputRef={field}
-      variant="outlined"
+      variant="standard"
       defaultValue={query || ""}
       onChange={debouncedOnChange}
       {...itemProps}
@@ -65,12 +65,7 @@ export function TableSearch(props: Props) {
 const Styles = styled(TextField)`
   min-width: 30%;
   align-self: flex-start;
-  & > .MuiInputBase-root {
-    background-color: white;
-    & > .MuiInputAdornment-root {
-      color: ${({ theme }) => theme.palette.text.secondary};
-    }
-  }
+
   fieldset {
     border: none;
   }

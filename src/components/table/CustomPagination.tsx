@@ -1,12 +1,13 @@
-import type { MouseEvent } from "react";
+import type { ChangeEvent, MouseEvent } from "react";
 import {
   Link,
-  Pagination,
+  MenuItem,
+  Select,
   styled,
   Typography,
+  type SelectChangeEvent,
   type TablePaginationProps,
 } from "@mui/material";
-import { clamp } from "lodash-es";
 
 import { useTranslation } from "react-i18next";
 
@@ -17,11 +18,11 @@ type Props = TablePaginationProps & {
 };
 
 export function CustomPagination(props: Props) {
-  const { totalCount, offset, limit, onPageChange } = props;
+  const { totalCount, offset, limit, onPageChange, onRowsPerPageChange } =
+    props;
   const { t } = useTranslation();
 
-  const numPages = Math.ceil(totalCount / limit);
-  const page = clamp(offset + 1, 1, numPages);
+  const numPages = totalCount < limit ? 1 : 2;
 
   return (
     <Styles colSpan={1000}>
@@ -31,34 +32,41 @@ export function CustomPagination(props: Props) {
             count: totalCount,
           })}
         </Typography>
-        <Pagination
-          count={numPages}
-          hidePrevButton
-          hideNextButton
-          page={page}
-          size="small"
-          onChange={(_e, val) => {
-            onPageChange(_e as MouseEvent<HTMLButtonElement>, val - 1);
-          }}
-        />
+        <div className="rows-per-page">
+          <Typography>{t("label.itemsPerPage")}</Typography>
+          <Select<string>
+            value={limit.toString()}
+            onChange={(e: SelectChangeEvent<string>) =>
+              onRowsPerPageChange !== undefined
+                ? onRowsPerPageChange(e as ChangeEvent<HTMLInputElement>)
+                : undefined
+            }
+            size="small"
+          >
+            <MenuItem value={10}>10</MenuItem>
+            <MenuItem value={25}>25</MenuItem>
+            <MenuItem value={50}>50</MenuItem>
+            <MenuItem value={100}>100</MenuItem>
+          </Select>
+        </div>
         <div className="actions">
           <Link
             className={offset === 0 || totalCount < 1 ? "disabled" : ""}
             onClick={(e) => {
               onPageChange(
                 e as unknown as MouseEvent<HTMLButtonElement>,
-                offset - 1
+                offset - limit
               );
             }}
           >
             {t("label.previousPage")}
           </Link>
           <Link
-            className={page === numPages || totalCount < 1 ? "disabled" : ""}
+            className={numPages === 1 || totalCount < 1 ? "disabled" : ""}
             onClick={(e) => {
               onPageChange(
                 e as unknown as MouseEvent<HTMLButtonElement>,
-                offset + 1
+                offset + limit
               );
             }}
           >
@@ -81,9 +89,14 @@ const Styles = styled("td")`
       display: flex;
       gap: ${({ theme }) => theme.spacing(2)};
     }
-
+    & > .rows-per-page {
+      display: flex;
+      align-items: center;
+      gap: ${({ theme }) => theme.spacing(1)};
+    }
     .MuiLink-root {
       cursor: pointer;
+      color: ${({ theme }) => theme.palette.text.primary};
       &.disabled {
         text-decoration: none;
         color: ${({ theme }) => theme.palette.text.disabled};

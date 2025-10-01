@@ -43,6 +43,14 @@ export function useLayers(query?: PagedFilterQuery) {
     }
 
     const response = await axios.get<Layer[]>("/guppy/layers", { params });
+    if (response.status !== 200) {
+      return {
+        data: [],
+        limit: query?.limit || 100,
+        offset: query?.offset || 0,
+        totalCount: 0,
+      };
+    }
     const paged: PagedResult<Layer> = {
       data: response.data,
       limit: query?.limit || 100,

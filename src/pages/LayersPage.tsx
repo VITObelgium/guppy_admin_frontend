@@ -52,6 +52,7 @@ export function LayersPage(props: Props) {
             <SimpleTableBoundaryWrapper columns={columns} sortKEY="unset">
               <LabeledRetryErrorFallback
                 {...errorProps}
+                direction="row"
                 label={t("error.unableToLoadData")}
               />
             </SimpleTableBoundaryWrapper>

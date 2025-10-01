@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_layout/layers/")({
     const validate = z.object({
       lq: z.string().optional().default(""),
       lo: z.number().min(0).optional().catch(0).default(0),
-      ll: z.number().min(10).optional().catch(10).default(100),
+      ll: z.number().min(10).optional().catch(100).default(100),
     });
     return validate.parse(search);
   },

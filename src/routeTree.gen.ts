@@ -10,8 +10,6 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteRouteImport } from './routes/_layout/route'
-import { Route as LayoutUploadIndexRouteImport } from './routes/_layout/upload/index'
-import { Route as LayoutStatsIndexRouteImport } from './routes/_layout/stats/index'
 import { Route as LayoutMapsIndexRouteImport } from './routes/_layout/maps/index'
 import { Route as LayoutLayersIndexRouteImport } from './routes/_layout/layers/index'
 import { Route as LayoutLayersNewRouteImport } from './routes/_layout/layers/new'
@@ -20,16 +18,6 @@ import { Route as LayoutLayersNameRouteImport } from './routes/_layout/layers/$n
 const LayoutRouteRoute = LayoutRouteRouteImport.update({
   id: '/_layout',
   getParentRoute: () => rootRouteImport,
-} as any)
-const LayoutUploadIndexRoute = LayoutUploadIndexRouteImport.update({
-  id: '/upload/',
-  path: '/upload/',
-  getParentRoute: () => LayoutRouteRoute,
-} as any)
-const LayoutStatsIndexRoute = LayoutStatsIndexRouteImport.update({
-  id: '/stats/',
-  path: '/stats/',
-  getParentRoute: () => LayoutRouteRoute,
 } as any)
 const LayoutMapsIndexRoute = LayoutMapsIndexRouteImport.update({
   id: '/maps/',
@@ -57,16 +45,12 @@ export interface FileRoutesByFullPath {
   '/layers/new': typeof LayoutLayersNewRoute
   '/layers': typeof LayoutLayersIndexRoute
   '/maps': typeof LayoutMapsIndexRoute
-  '/stats': typeof LayoutStatsIndexRoute
-  '/upload': typeof LayoutUploadIndexRoute
 }
 export interface FileRoutesByTo {
   '/layers/$name': typeof LayoutLayersNameRoute
   '/layers/new': typeof LayoutLayersNewRoute
   '/layers': typeof LayoutLayersIndexRoute
   '/maps': typeof LayoutMapsIndexRoute
-  '/stats': typeof LayoutStatsIndexRoute
-  '/upload': typeof LayoutUploadIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -75,26 +59,12 @@ export interface FileRoutesById {
   '/_layout/layers/new': typeof LayoutLayersNewRoute
   '/_layout/layers/': typeof LayoutLayersIndexRoute
   '/_layout/maps/': typeof LayoutMapsIndexRoute
-  '/_layout/stats/': typeof LayoutStatsIndexRoute
-  '/_layout/upload/': typeof LayoutUploadIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/layers/$name'
-    | '/layers/new'
-    | '/layers'
-    | '/maps'
-    | '/stats'
-    | '/upload'
+  fullPaths: '/layers/$name' | '/layers/new' | '/layers' | '/maps'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/layers/$name'
-    | '/layers/new'
-    | '/layers'
-    | '/maps'
-    | '/stats'
-    | '/upload'
+  to: '/layers/$name' | '/layers/new' | '/layers' | '/maps'
   id:
     | '__root__'
     | '/_layout'
@@ -102,8 +72,6 @@ export interface FileRouteTypes {
     | '/_layout/layers/new'
     | '/_layout/layers/'
     | '/_layout/maps/'
-    | '/_layout/stats/'
-    | '/_layout/upload/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,20 +86,6 @@ declare module '@tanstack/react-router' {
       fullPath: ''
       preLoaderRoute: typeof LayoutRouteRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_layout/upload/': {
-      id: '/_layout/upload/'
-      path: '/upload'
-      fullPath: '/upload'
-      preLoaderRoute: typeof LayoutUploadIndexRouteImport
-      parentRoute: typeof LayoutRouteRoute
-    }
-    '/_layout/stats/': {
-      id: '/_layout/stats/'
-      path: '/stats'
-      fullPath: '/stats'
-      preLoaderRoute: typeof LayoutStatsIndexRouteImport
-      parentRoute: typeof LayoutRouteRoute
     }
     '/_layout/maps/': {
       id: '/_layout/maps/'
@@ -169,8 +123,6 @@ interface LayoutRouteRouteChildren {
   LayoutLayersNewRoute: typeof LayoutLayersNewRoute
   LayoutLayersIndexRoute: typeof LayoutLayersIndexRoute
   LayoutMapsIndexRoute: typeof LayoutMapsIndexRoute
-  LayoutStatsIndexRoute: typeof LayoutStatsIndexRoute
-  LayoutUploadIndexRoute: typeof LayoutUploadIndexRoute
 }
 
 const LayoutRouteRouteChildren: LayoutRouteRouteChildren = {
@@ -178,8 +130,6 @@ const LayoutRouteRouteChildren: LayoutRouteRouteChildren = {
   LayoutLayersNewRoute: LayoutLayersNewRoute,
   LayoutLayersIndexRoute: LayoutLayersIndexRoute,
   LayoutMapsIndexRoute: LayoutMapsIndexRoute,
-  LayoutStatsIndexRoute: LayoutStatsIndexRoute,
-  LayoutUploadIndexRoute: LayoutUploadIndexRoute,
 }
 
 const LayoutRouteRouteWithChildren = LayoutRouteRoute._addFileChildren(
