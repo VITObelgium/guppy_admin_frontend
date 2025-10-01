@@ -30,15 +30,8 @@ export function AppNavigation() {
         to="/maps"
         label={t("label.map")}
         value="maps"
-        search={(prev) => ({ ...prev, bgl: mode === "dark" ? 1 : 2 })}
+        search={(prev) => ({ ...prev, bgl: mode === "dark" ? 1 : 2, sl: [] })}
       />
-      <RouterTabButton
-        to="/stats"
-        search={{ lq: "", lo: 0, ll: 100 }}
-        value="stats"
-        label={t("label.statistics")}
-      />
-      <RouterTabButton to="/upload" label={t("label.upload")} value="upload" />
     </Styles>
   );
 }

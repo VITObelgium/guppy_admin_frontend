@@ -15,8 +15,10 @@ import { useTranslation } from "react-i18next";
 import { useLayerForm, useMapLayerType } from "hooks/layerHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
+import type { Layer } from "types/layers";
 import { CopyToClipboard } from "components/layer/CopyToClipboard";
 import { DeleteLayerIconButton } from "components/layer/DeleteLayerIconButton";
+import { MapContent } from "components/map/MapContent";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
 
 interface Props {
@@ -168,6 +170,7 @@ export function LayerForm(props: Props) {
           </div>
         )}
       </AppField>
+      <MapContent></MapContent>
       <DeleteLayerIconButton
         name={layer.layerName}
         className="span-all"

@@ -1,3 +1,5 @@
+import type { Layer } from "types/layers";
+
 export const LayerUtils = {
   serialize: (layer: Layer) => ({
     ...layer,

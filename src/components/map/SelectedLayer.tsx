@@ -1,7 +1,9 @@
-import { Layer, Source, useMap } from "react-map-gl/maplibre";
+import { Layer as LayerComponent, Source, useMap } from "react-map-gl/maplibre";
 
 import { useMapLayerType } from "hooks/layerHooks";
 import { useVectorSourceLayerName } from "hooks/mapHooks";
+
+import type { Layer } from "types/layers";
 
 interface Props {
   layer: Layer;
@@ -29,7 +31,7 @@ export function SelectedLayer(props: Props) {
       tiles={[url]}
     >
       {type === "Raster" && (
-        <Layer
+        <LayerComponent
           source-layer={`layer-source-${layer.id}`}
           key={`layer-source-raster-${layer.id}`}
           type="raster"
@@ -37,7 +39,7 @@ export function SelectedLayer(props: Props) {
         />
       )}
       {type === "Vector" && (
-        <Layer
+        <LayerComponent
           key={`layer-source-line-${layer.id}`}
           source={`layer-source-${layer.id}`}
           source-layer={sourceLayerName || layer.layerName || ""}
@@ -50,7 +52,7 @@ export function SelectedLayer(props: Props) {
         />
       )}
       {type === "Vector" && (
-        <Layer
+        <LayerComponent
           key={`layer-source-fill-${layer.id}`}
           source={`layer-source-${layer.id}`}
           source-layer={sourceLayerName || layer.layerName || ""}

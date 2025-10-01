@@ -9,6 +9,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useNewUploadLayer, useUploadLayer } from "hooks/layerHooks";
 
 import type { FormOnSubmit } from "types/form";
+import type { UploadLayer } from "types/layers";
 import { PageBase } from "layout/PageBase";
 import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 import { LayerCreateForm } from "components/form/layer/LayerCreateForm";

@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useUploadLayerForm } from "hooks/layerHooks";
 
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
+import type { UploadLayer } from "types/layers";
 import assetsIcon from "assets/assets.svg";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
 

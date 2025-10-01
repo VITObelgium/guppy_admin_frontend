@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { useLayer, useUpdateLayer } from "hooks/layerHooks";
 
 import type { FormOnSubmit } from "types/form";
+import type { Layer } from "types/layers";
 import { PageBase } from "layout/PageBase";
 import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 import { LayerForm } from "components/form/layer/LayerForm";

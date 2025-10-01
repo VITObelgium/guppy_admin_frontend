@@ -33,8 +33,8 @@ export const flandersBounds: LngLatBoundsLike = [
 ];
 
 export function useBackgroundLayer() {
-  const { bgl } = useSearch({ from: "/_layout/maps/" });
-  const navigate = useNavigate({ from: "/maps" });
+  const { bgl } = useSearch({ from: "/_layout" });
+  const navigate = useNavigate();
   const defaultbackgroundLayer = backgroundLayers[1];
   const selectedBackgroundLayer =
     backgroundLayers.find((l) => l.id === bgl) || defaultbackgroundLayer;

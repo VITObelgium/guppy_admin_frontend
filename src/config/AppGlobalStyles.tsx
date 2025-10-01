@@ -1,6 +1,6 @@
 import { alpha, darken, useTheme } from "@mui/material";
 import GlobalStyles from "@mui/material/GlobalStyles";
-import { css } from "@emotion/react";
+import { css, type Keyframes } from "@emotion/react";
 
 import { mixinTransform } from "utils/CSSUtil";
 
@@ -51,7 +51,11 @@ export const AppGlobalStyles = () => {
               z-index: ${theme.zIndex.drawer + 1};
             }
             & > nav {
-              ${mixinTransform(theme.mixins.toolbar, "minHeight", "marginTop")};
+              ${mixinTransform(
+                theme.mixins.toolbar,
+                "minHeight",
+                "marginTop"
+              ) as unknown as Keyframes};
             }
             & > main {
               position: relative;
