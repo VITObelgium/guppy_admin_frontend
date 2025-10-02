@@ -47,7 +47,7 @@ export const setTheme = (mode: "dark" | "light") => {
   const lightMode: PaletteOptions = {
     mode: "light",
     primary: {
-      main: "#ddf7ff",
+      main: "#e6ebee",
     },
     secondary: {
       main: "#11af58ff",

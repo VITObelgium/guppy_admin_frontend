@@ -48,7 +48,7 @@
   },
   "devDependencies": {
     "@ianvs/prettier-plugin-sort-imports": "^4.7.0",
-    "@tanstack/router-devtools": "^1.131.36",
+    "@tanstack/react-router-devtools": "^1.132.31",
     "@tanstack/router-plugin": "^1.131.36",
     "@types/geojson": "^7946.0.16",
     "@types/lodash-es": "^4.17.12",

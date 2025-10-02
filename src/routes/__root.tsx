@@ -1,13 +1,14 @@
 import { useRef } from "react";
 import { Close } from "@mui/icons-material";
 import { CircularProgress, IconButton } from "@mui/material";
+import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import { SnackbarKey, SnackbarProvider } from "notistack";
+
 import {
   createRootRoute,
   Outlet,
   retainSearchParams,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/router-devtools";
-import { SnackbarKey, SnackbarProvider } from "notistack";
 
 export const Route = createRootRoute({
   component: RootPage,
@@ -19,7 +20,7 @@ export const Route = createRootRoute({
 
 function RootPage() {
   const notistackRef = useRef<SnackbarProvider | null>(null);
-  const { hostname } = location;
+  const { hostname, port } = location;
   function onClickDismiss(key: SnackbarKey) {
     if (notistackRef !== null && notistackRef.current !== null) {
       notistackRef.current.closeSnackbar(key);
@@ -39,7 +40,9 @@ function RootPage() {
       )}
     >
       <Outlet />
-      {hostname === "localhost" && <TanStackRouterDevtools />}
+      {hostname === "localhost" && port.startsWith("517") && (
+        <TanStackRouterDevtools />
+      )}
     </SnackbarProvider>
   );
 }
