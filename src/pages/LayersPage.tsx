@@ -35,14 +35,16 @@ export function LayersPage(props: Props) {
         <TableSearch
           query={query}
           onChange={onQueryChange}
-          placeholder={t("label.typeToSearch")}
+          placeholder={t("label.typeToSearch", {
+            defaultValue: "Type to search",
+          })}
         />
         <RouterLinkButton
           to="/layers/new"
           startIcon={<AddToPhotos />}
           color="secondary"
         >
-          {t("label.addLayer")}
+          {t("label.addLayer", { defaultValue: "Add Layer" })}
         </RouterLinkButton>
       </div>
       <TableContainer>
@@ -53,7 +55,9 @@ export function LayersPage(props: Props) {
               <LabeledRetryErrorFallback
                 {...errorProps}
                 direction="row"
-                label={t("error.unableToLoadData")}
+                label={t("error.unableToLoadData", {
+                  defaultValue: "Unable to load data",
+                })}
               />
             </SimpleTableBoundaryWrapper>
           )}

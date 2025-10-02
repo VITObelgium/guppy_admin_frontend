@@ -2,13 +2,24 @@ import { Brightness4Outlined, Brightness7 } from "@mui/icons-material";
 import { AppBar, IconButton, styled, Toolbar, Typography } from "@mui/material";
 
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "@tanstack/react-router";
 
 import { useThemeContext } from "hooks/mediaHooks";
 
 export function Header() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { themeColorMode: mode, changeThemeMode: setThemeMode } =
     useThemeContext();
+
+  function updateTheme() {
+    setThemeMode();
+    navigate({
+      to: ".",
+      search: (prev) => ({ ...prev, bgl: mode === "light" ? 1 : 2 }),
+    });
+  }
+
   return (
     <StyledAppBar component="header">
       <Toolbar>
@@ -387,11 +398,13 @@ export function Header() {
             </g>
           </g>
         </svg>
-        <Typography>{t("title.globalTitle")}</Typography>
+        <Typography>
+          {t("title.globalTitle", { defaultValue: "Guppy admin" })}
+        </Typography>
         <IconButton
           size="large"
           edge="end"
-          onClick={() => setThemeMode()}
+          onClick={updateTheme}
           color="inherit"
         >
           {mode === "light" ? (

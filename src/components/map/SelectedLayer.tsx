@@ -7,10 +7,11 @@ import type { Layer } from "types/layers";
 
 interface Props {
   layer: Layer;
+  opacity?: number;
 }
 
 export function SelectedLayer(props: Props) {
-  const { layer } = props;
+  const { layer, opacity = 0.5 } = props;
   const { mapLayerType, mapLayerTypeToURL } = useMapLayerType();
   const type = mapLayerType(layer);
   const url = mapLayerTypeToURL(layer);
@@ -35,7 +36,7 @@ export function SelectedLayer(props: Props) {
           source-layer={`layer-source-${layer.id}`}
           key={`layer-source-raster-${layer.id}`}
           type="raster"
-          paint={{ "raster-opacity": 0.5, "raster-resampling": "nearest" }}
+          paint={{ "raster-opacity": opacity, "raster-resampling": "nearest" }}
         />
       )}
       {type === "Vector" && (
@@ -45,7 +46,7 @@ export function SelectedLayer(props: Props) {
           source-layer={sourceLayerName || layer.layerName || ""}
           type="line"
           paint={{
-            "line-opacity": 0.5,
+            "line-opacity": opacity,
             "line-width": 4,
             "line-color": "#2c7dc9",
           }}
@@ -58,7 +59,7 @@ export function SelectedLayer(props: Props) {
           source-layer={sourceLayerName || layer.layerName || ""}
           type="fill"
           paint={{
-            "fill-opacity": 0.5,
+            "fill-opacity": opacity,
             "fill-color": "#2c7dc9",
           }}
         />

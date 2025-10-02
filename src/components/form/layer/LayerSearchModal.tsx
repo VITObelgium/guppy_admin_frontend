@@ -106,7 +106,9 @@ export function LayerSearchModal(props: Props) {
           value={query}
           fullWidth
           autoFocus
-          placeholder={t("label.whatAreYouLookingFor")}
+          placeholder={t("label.whatAreYouLookingFor", {
+            defaultValue: "What are you looking for?",
+          })}
           onChange={(e) => {
             setQuery(e.target.value);
             setSelectedIndex(0);
@@ -145,7 +147,9 @@ export function LayerSearchModal(props: Props) {
           fallbackRender={(errorProps) => (
             <LabeledRetryErrorFallback
               {...errorProps}
-              label={t("error.unableToFindLayers")}
+              label={t("error.unableToFindLayers", {
+                defaultValue: "Could not find any layers",
+              })}
             />
           )}
         >
@@ -239,7 +243,11 @@ function DataLoader(props: DataLoaderProps) {
       <AnimatePresence>
         {(layers.data || []).length === 0 && (
           <ListItem>
-            <ListItemText primary={t("error.unableToFindLayers")} />
+            <ListItemText
+              primary={t("error.unableToFindLayers", {
+                defaultValue: "Could not find any layers",
+              })}
+            />
           </ListItem>
         )}
         {(layers.data || []).map((l, index) => (

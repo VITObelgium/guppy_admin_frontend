@@ -45,6 +45,9 @@
     noResultsFound: 'Geen resultaten gevonden',
     rowsPerPage: 'Rijen per pagina',
     itemsPerPage: 'Item per pagina',
+    retry: 'Probeer opnieuw',
+    uploadFile: 'Bestand  uploaden',
+    multiple: 'Meerdere',
   },
   title: {
     brand: 'VITO',

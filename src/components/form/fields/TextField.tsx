@@ -59,7 +59,9 @@ export function TextField(props: Props) {
       sx={{
         ...sx,
         "&.linked.different-values .MuiInputBase-root:after": {
-          content: `'(${t("label.multiple")})'`,
+          content: `'(${t("label.multiple", {
+            defaultValue: "Multiple",
+          })})'`,
         },
       }}
       helperText={

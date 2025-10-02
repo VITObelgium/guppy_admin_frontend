@@ -23,6 +23,7 @@ import { CopyToClipboard } from "components/layer/CopyToClipboard";
 import { DeleteLayerIconButton } from "components/layer/DeleteLayerIconButton";
 import { LayerStatsLayer } from "components/map/LayerStatsLayer";
 import { MapContent } from "components/map/MapContent";
+import { SelectedLayer } from "components/map/SelectedLayer";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
 
 interface Props {
@@ -59,7 +60,13 @@ export function LayerForm(props: Props) {
       <Typography variant="h5" className="span-all title">
         <span>{title}</span>
         <RouterLinkButton to=".." color="secondary">
-          {isDirty ? t("label.cancel") : t("label.close")}
+          {isDirty
+            ? t("label.cancel", {
+                defaultValue: "Cancel",
+              })
+            : t("label.close", {
+                defaultValue: "Close",
+              })}
         </RouterLinkButton>
         <Button variant="contained" color="secondary" type="submit">
           {submitText}
@@ -69,17 +76,34 @@ export function LayerForm(props: Props) {
         {({ TextField }) => (
           <TextField
             name="layerName"
-            label={t("label.key")}
+            label={t("label.key", {
+              defaultValue: "Layer identification",
+            })}
             disabled={layer.id > 0}
           />
         )}
       </AppField>
       <AppField name="label">
-        {({ TextField }) => <TextField name="label" label={t("label.name")} />}
+        {({ TextField }) => (
+          <TextField
+            name="label"
+            label={t("label.name", {
+              defaultValue: "Name",
+            })}
+          />
+        )}
       </AppField>
+      {layer.id > 0 && (
+        <MapContent className="map-view span-2 row-span-7">
+          <SelectedLayer layer={layer} />
+          <LayerStatsLayer layerName={layer.layerName} />
+        </MapContent>
+      )}
       <TextField
-        className="span-all"
-        label={t("label.url")}
+        className="span-2"
+        label={t("label.url", {
+          defaultValue: "URL",
+        })}
         value={mapLayerTypeToURL(layer)}
         slotProps={{
           htmlInput: { readOnly: true },
@@ -99,8 +123,10 @@ export function LayerForm(props: Props) {
         {({ TextField, state }) => (
           <TextField
             name="filePath"
-            label={t("label.path")}
-            className="span-all"
+            label={t("label.path", {
+              defaultValue: "File location",
+            })}
+            className="span-2"
             slotProps={{
               input: {
                 endAdornment: (
@@ -117,8 +143,10 @@ export function LayerForm(props: Props) {
         {({ TextField, state }) => (
           <TextField
             name="dataPath"
-            label={t("label.dataPath")}
-            className="span-all"
+            label={t("label.dataPath", {
+              defaultValue: "Data path",
+            })}
+            className="span-2"
             slotProps={{
               input: {
                 endAdornment: (
@@ -133,7 +161,6 @@ export function LayerForm(props: Props) {
       </AppField>
       <RadioGroup
         row
-        className="span-2"
         onChange={(_e, value) => {
           if (value === "rgb") setFieldValue("isMbtile", false);
           else setFieldValue("isRgb", false);
@@ -143,7 +170,9 @@ export function LayerForm(props: Props) {
           {({ setValue, state }) => (
             <FormControlLabel
               value="rgb"
-              label={t("label.type_RGB")}
+              label={t("label.type_RGB", {
+                defaultValue: "RGB",
+              })}
               control={<Radio />}
               checked={state.value}
               onChange={(_e, checked) => setValue(checked)}
@@ -154,7 +183,9 @@ export function LayerForm(props: Props) {
           {({ setValue, state }) => (
             <FormControlLabel
               value="mbtile"
-              label={t("label.type_MBTile")}
+              label={t("label.type_MBTile", {
+                defaultValue: "MBTile",
+              })}
               control={<Radio />}
               checked={state.value}
               onChange={(_e, checked) => setValue(checked)}
@@ -162,7 +193,6 @@ export function LayerForm(props: Props) {
           )}
         </AppField>
       </RadioGroup>
-
       <RouterLinkButton
         to="/maps"
         color="secondary"
@@ -175,12 +205,18 @@ export function LayerForm(props: Props) {
         size="small"
         startIcon={<Map fontSize="small" />}
       >
-        {t("label.viewOnMap")}
+        {t("label.viewOnMap", {
+          defaultValue: "View on map",
+        })}
       </RouterLinkButton>
       <AppField name="metadata">
         {({ setValue, state }) => (
-          <div className="span-all">
-            <Typography>{t("label.metadata")}</Typography>
+          <div className="span-2">
+            <Typography>
+              {t("label.metadata", {
+                defaultValue: "Metadata",
+              })}
+            </Typography>
             <JsonEditor
               className="span-all"
               data={state.value}
@@ -191,11 +227,6 @@ export function LayerForm(props: Props) {
           </div>
         )}
       </AppField>
-      {layer.id > 0 && (
-        <MapContent className="map-view span-all">
-          <LayerStatsLayer layerName={layer.layerName} />
-        </MapContent>
-      )}
       <DeleteLayerIconButton
         name={layer.layerName}
         className="span-all"
@@ -208,6 +239,5 @@ export function LayerForm(props: Props) {
 const Styles = styled("form")`
   & > .map-view {
     border-radius: 8px;
-    min-height: 40dvh;
   }
 `;

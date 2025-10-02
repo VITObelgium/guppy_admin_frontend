@@ -23,7 +23,9 @@ export function LayerNewPage() {
         fallbackRender={(errorProps) => (
           <LabeledRetryErrorFallback
             {...errorProps}
-            label={t("error.unableToLoadData")}
+            label={t("error.unableToLoadData", {
+              defaultValue: "Unable to load data",
+            })}
           />
         )}
       >
@@ -45,11 +47,19 @@ function DataLoader() {
     await create(value, {
       onSuccess: (created: boolean) => {
         if (!created)
-          return enqueueSnackbar(t("error.oopsSomethingWentWrong"), {
-            variant: "error",
-          });
+          return enqueueSnackbar(
+            t("error.oopsSomethingWentWrong", {
+              defaultValue: "Oops, something went wrong",
+            }),
+            {
+              variant: "error",
+            }
+          );
         enqueueSnackbar(
-          t("message.layerCreated", { layerName: value.layerName }),
+          t("message.layerCreated", {
+            defaultValue: 'Layer "{{layerName}}" created',
+            layerName: value.layerName,
+          }),
           { variant: "success" }
         );
         navigate({
@@ -66,8 +76,8 @@ function DataLoader() {
     <LayerCreateForm
       item={newLayer}
       onSubmit={onSubmit}
-      title={t("label.createLayer")}
-      submitText={t("label.create")}
+      title={t("label.createLayer", { defaultValue: "Create layer" })}
+      submitText={t("label.create", { defaultValue: "Create" })}
     />
   );
 }

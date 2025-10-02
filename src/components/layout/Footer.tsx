@@ -12,10 +12,12 @@ export function Footer(props: Props) {
       <Typography variant="small" className="space-between">
         {t("label.appVersion", {
           version: APP_VERSION || "?",
+          defaultValue: "App version: {{version}}",
         })}
       </Typography>
       <Typography variant="small" className="space-between">
         {t("label.latestRelease", {
+          defaultValue: "Latest release: {{date}}",
           date: APP_RELEASE_DATE
             ? new Date(APP_RELEASE_DATE).toLocaleString()
             : t("label.unableToFetchReleaseDate"),
@@ -29,11 +31,14 @@ export function Footer(props: Props) {
         rel="noopener norefferer"
         className="align-right italic"
       >
-        {t("label.confidential")}
+        {t("label.confidential", { defaultValue: "Confidential" })}
       </Typography>
       &nbsp;&nbsp;•&nbsp;&nbsp;
       <Typography variant="small">
-        {t("label.copyrightVITO", { year: new Date().getFullYear() })}
+        {t("label.copyrightVITO", {
+          defaultValue: "© {{year}} VITO",
+          year: new Date().getFullYear(),
+        })}
       </Typography>
     </Styles>
   );

@@ -30,11 +30,13 @@ export function CustomPagination(props: Props) {
         <Typography>
           {t("label.results", {
             count: totalCount,
+            defaultValue: "{{count}} results",
           })}
         </Typography>
         <div className="rows-per-page">
           <Typography>{t("label.itemsPerPage")}</Typography>
           <Select<string>
+            variant="standard"
             value={limit.toString()}
             onChange={(e: SelectChangeEvent<string>) =>
               onRowsPerPageChange !== undefined
@@ -59,7 +61,7 @@ export function CustomPagination(props: Props) {
               );
             }}
           >
-            {t("label.previousPage")}
+            {t("label.previousPage", { defaultValue: "Previous page" })}
           </Link>
           <Link
             className={numPages === 1 || totalCount < 1 ? "disabled" : ""}
@@ -70,7 +72,7 @@ export function CustomPagination(props: Props) {
               );
             }}
           >
-            {t("label.nextPage")}
+            {t("label.nextPage", { defaultValue: "Next page" })}
           </Link>
         </div>
       </div>

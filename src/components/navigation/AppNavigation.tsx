@@ -23,12 +23,12 @@ export function AppNavigation() {
       <RouterTabButton
         to="/layers"
         search={{ lq: "", lo: 0, ll: 100 }}
-        label={t("label.layers")}
+        label={t("label.layers", { defaultValue: "Layers" })}
         value="layers"
       />
       <RouterTabButton
         to="/maps"
-        label={t("label.map")}
+        label={t("label.map", { defaultValue: "Map" })}
         value="maps"
         search={(prev) => ({ ...prev, bgl: mode === "dark" ? 1 : 2, sl: [] })}
       />

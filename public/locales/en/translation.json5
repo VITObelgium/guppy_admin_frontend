@@ -15,6 +15,7 @@
     typeToSearch: 'Type to search',
     url: 'URL',
     type: 'Type',
+    retry: 'Retry',
   },
   title: 'VITO',
 }

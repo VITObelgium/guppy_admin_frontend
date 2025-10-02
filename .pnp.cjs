@@ -73,6 +73,7 @@ const RAW_RUNTIME_STATE =
           ["tiny-invariant", "npm:1.3.3"],\
           ["typescript", "patch:typescript@npm%3A5.9.2#optional!builtin<compat/typescript>::version=5.9.2&hash=5786d5"],\
           ["vite", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.1.5"],\
+          ["vite-plugin-singlefile", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.3.0"],\
           ["vite-plugin-svgr", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:4.5.0"],\
           ["vite-tsconfig-paths", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.4"],\
           ["zod", "npm:4.1.9"]\
@@ -4882,6 +4883,7 @@ const RAW_RUNTIME_STATE =
           ["tiny-invariant", "npm:1.3.3"],\
           ["typescript", "patch:typescript@npm%3A5.9.2#optional!builtin<compat/typescript>::version=5.9.2&hash=5786d5"],\
           ["vite", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.1.5"],\
+          ["vite-plugin-singlefile", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.3.0"],\
           ["vite-plugin-svgr", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:4.5.0"],\
           ["vite-tsconfig-paths", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:5.1.4"],\
           ["zod", "npm:4.1.9"]\
@@ -5493,6 +5495,17 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./.yarn/cache/math-intrinsics-npm-1.1.0-9204d80e7d-11df2eda46.zip/node_modules/math-intrinsics/",\
         "packageDependencies": [\
           ["math-intrinsics", "npm:1.1.0"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["micromatch", [\
+      ["npm:4.0.8", {\
+        "packageLocation": "./.yarn/cache/micromatch-npm-4.0.8-c9570e4aca-6bf2a01672.zip/node_modules/micromatch/",\
+        "packageDependencies": [\
+          ["braces", "npm:3.0.3"],\
+          ["micromatch", "npm:4.0.8"],\
+          ["picomatch", "npm:2.3.1"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -7228,6 +7241,33 @@ const RAW_RUNTIME_STATE =
           "terser",\
           "tsx",\
           "yaml"\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["vite-plugin-singlefile", [\
+      ["npm:2.3.0", {\
+        "packageLocation": "./.yarn/cache/vite-plugin-singlefile-npm-2.3.0-a31c6310fd-3d8fea7833.zip/node_modules/vite-plugin-singlefile/",\
+        "packageDependencies": [\
+          ["vite-plugin-singlefile", "npm:2.3.0"]\
+        ],\
+        "linkType": "SOFT"\
+      }],\
+      ["virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.3.0", {\
+        "packageLocation": "./.yarn/__virtual__/vite-plugin-singlefile-virtual-2f5b8b3ffd/0/cache/vite-plugin-singlefile-npm-2.3.0-a31c6310fd-3d8fea7833.zip/node_modules/vite-plugin-singlefile/",\
+        "packageDependencies": [\
+          ["@types/rollup", null],\
+          ["@types/vite", null],\
+          ["micromatch", "npm:4.0.8"],\
+          ["rollup", null],\
+          ["vite", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:7.1.5"],\
+          ["vite-plugin-singlefile", "virtual:56eeeb9ab7553ce3a01a21884e3ccac175f7aef20ec4a54f1a74fa85570cf2969761094776432f9afe0dac5e9242b52fb79097ee990e92a722c0a7a2ebbe4893#npm:2.3.0"]\
+        ],\
+        "packagePeers": [\
+          "@types/rollup",\
+          "@types/vite",\
+          "rollup",\
+          "vite"\
         ],\
         "linkType": "HARD"\
       }]\

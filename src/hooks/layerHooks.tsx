@@ -208,12 +208,11 @@ export function useMapLayerType() {
   const currentDomain = useCurrentDomain();
   function mapLayerType(l: Layer) {
     if (l.dataPath === null && l.filePath.endsWith(".mbtiles")) return "Vector";
-    if (
-      l.dataPath === null &&
-      (l.filePath.endsWith(".tif") || l.filePath.endsWith(".tiff"))
-    )
+    if (l.filePath.endsWith(".tif") || l.filePath.endsWith(".tiff"))
       return "Raster";
-    return t("label.unknown");
+    return t("label.unknown", {
+      defaultValue: "Unknown",
+    });
   }
 
   function mapLayerTypeToURL(i: Layer) {
@@ -236,13 +235,13 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
   return [
     {
       property: "layerName",
-      label: t("label.name"),
+      label: t("label.name", { defaultValue: "Name" }),
       sortable: false,
       render: (i: Layer) => i.effectiveLabel,
     },
     {
       property: "filePath",
-      label: t("label.path"),
+      label: t("label.path", { defaultValue: "File location" }),
       sortable: false,
       render: (i: Layer) => (
         <span style={{ display: "flex" }}>
@@ -258,7 +257,9 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
             </Typography>
           </Tooltip>
           <CopyToClipboard
-            tooltip={t("message.copyDataPath")}
+            tooltip={t("message.copyDataPath", {
+              defaultValue: "Copy data path",
+            })}
             copyText={i.filePath}
             size="small"
           />
@@ -267,7 +268,7 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
     },
     {
       property: "dataPath",
-      label: t("label.dataPath"),
+      label: t("label.dataPath", { defaultValue: "Data path" }),
       sortable: false,
       render: (i: Layer) => (
         <span style={{ display: "flex" }}>
@@ -283,7 +284,9 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
             </Typography>
           </Tooltip>
           <CopyToClipboard
-            tooltip={t("message.copyDataPath")}
+            tooltip={t("message.copyDataPath", {
+              defaultValue: "Copy data paths",
+            })}
             copyText={i.dataPath}
             size="small"
           />
@@ -292,7 +295,7 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
     },
     {
       property: "type",
-      label: t("label.type"),
+      label: t("label.type", { defaultValue: "Type" }),
       sortable: false,
       render: (i: Layer) => {
         const type = mapLayerType(i);
@@ -311,7 +314,7 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
     },
     {
       property: "url",
-      label: t("label.url"),
+      label: t("label.url", { defaultValue: "URL" }),
       sortable: false,
       render: (i: Layer) => {
         return (
@@ -329,7 +332,9 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
               {mapLayerTypeToURL(i)}&nbsp;
             </Typography>
             <CopyToClipboard
-              tooltip={t("message.copyMapURL")}
+              tooltip={t("message.copyMapURL", {
+                defaultValue: "Copy layer URL",
+              })}
               copyText={mapLayerTypeToURL(i)}
               size="small"
             />
@@ -342,7 +347,10 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
       label: "",
       render: (i: Layer) => (
         <>
-          <Tooltip title={t("label.viewOnMap")} placement="left">
+          <Tooltip
+            title={t("label.viewOnMap", { defaultValue: "View on map" })}
+            placement="left"
+          >
             <RouterIconButton
               to="/maps"
               search={(prev) => ({
@@ -418,7 +426,9 @@ export function useUploadLayerForm<D extends UploadLayer = UploadLayer>(
     isRgb: z.boolean(),
     layerLabel: z.string(),
     layerName: z.string().regex(/^[A-Za-z0-9_]+$/, {
-      message: t("validation.layerNameFormat"),
+      message: t("validation.layerNameFormat", {
+        defaultValue: 'Only characters, number and "_" are allowed',
+      }),
     }),
     metadata: z.object(),
   }) as StandardSchemaV1<D, Error>;

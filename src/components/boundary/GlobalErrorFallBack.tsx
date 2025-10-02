@@ -29,21 +29,29 @@ export function GlobalErrorFallBack(props: FallbackProps) {
         avatar={<Avatar>😕</Avatar>}
         title={
           <Typography variant="h4" component="h1">
-            {t("label.somethingWentWrong")}
+            {t("label.somethingWentWrong", {
+              defaultValue: "Oops, something went wrong",
+            })}
           </Typography>
         }
         subheader={
           <Typography variant="body1" component="p">
-            {t("label.tryAgainAndOtherOptions")}
+            {t("label.tryAgainAndOtherOptions", {
+              defaultValue: "Try again with other options",
+            })}
           </Typography>
         }
       />
       <CardActions>
         <Button onClick={() => resetErrorBoundary()} color="primary">
-          {t("label.tryAgain")}
+          {t("label.tryAgain", {
+            defaultValue: "Try again",
+          })}
         </Button>
         <Button onClick={() => setExpanded(!expanded)}>
-          {t("label.errorDetails")}
+          {t("label.errorDetails", {
+            defaultValue: "Error details",
+          })}
         </Button>
       </CardActions>
       <Collapse in={expanded} timeout="auto">
@@ -54,15 +62,21 @@ export function GlobalErrorFallBack(props: FallbackProps) {
           {!axios.isAxiosError(error) && (
             <Grid container spacing={1}>
               <Typography variant="h5" className="detail-title">
-                {t("label.name")}
+                {t("label.name", {
+                  defaultValue: "Name",
+                })}
               </Typography>
               <JSONPretty data={error.name} />
               <Typography variant="h5" className="detail-title">
-                {t("label.message")}
+                {t("label.message", {
+                  defaultValue: "Message",
+                })}
               </Typography>
               <JSONPretty data={error.message} />
               <Typography variant="h5" className="detail-title">
-                {t("label.stacktrace")}
+                {t("label.stacktrace", {
+                  defaultValue: "Stacktrace",
+                })}
               </Typography>
               <JSONPretty data={error.stack} />
             </Grid>

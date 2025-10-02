@@ -22,7 +22,9 @@ export function AppLayout() {
           <PageBase>
             <LabeledRetryErrorFallback
               {...errorProps}
-              label={t("error.oopsSomethingWentWrong")}
+              label={t("error.oopsSomethingWentWrong", {
+                defaultValue: "Oops! Something went wrong.",
+              })}
             />
           </PageBase>
         )}

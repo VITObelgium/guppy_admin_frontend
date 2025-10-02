@@ -10,7 +10,7 @@ export const backgroundLayers = [
   {
     id: 1,
     key: "dark",
-    style: "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+    style: "https://tiles.openfreemap.org/styles/fiord", // "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json"
     preview: "",
   },
   {

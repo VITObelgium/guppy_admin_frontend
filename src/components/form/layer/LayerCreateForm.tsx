@@ -68,7 +68,9 @@ export function LayerCreateForm(props: Props) {
       <Typography variant="h5" className="span-all title">
         <span>{title}</span>
         <RouterLinkButton to=".." color="secondary">
-          {t("label.cancel")}
+          {t("label.cancel", {
+            defaultValue: "Cancel",
+          })}
         </RouterLinkButton>
         <Button variant="contained" type="submit" color="secondary">
           {submitText}
@@ -79,18 +81,29 @@ export function LayerCreateForm(props: Props) {
           <TextField
             name="layerName"
             className="span-2"
-            label={t("label.key")}
+            label={t("label.key", {
+              defaultValue: "Layer identification",
+            })}
           />
         )}
       </AppField>
       <AppField name="layerLabel">
-        {({ TextField }) => <TextField name="label" label={t("label.name")} />}
+        {({ TextField }) => (
+          <TextField
+            name="label"
+            label={t("label.name", {
+              defaultValue: "Name",
+            })}
+          />
+        )}
       </AppField>
       <AppField name="file">
         {({ SimpleFileUpload }) => (
           <SimpleFileUpload
             name="file"
-            label={t("label.file")}
+            label={t("label.file", {
+              defaultValue: "File",
+            })}
             onDrop={onDrop}
             onDragOver={onDragOver}
             onDragExit={onDragExit}
@@ -106,7 +119,11 @@ export function LayerCreateForm(props: Props) {
       <AppField name="metadata">
         {({ setValue, state }) => (
           <div className="span-all">
-            <Typography>{t("label.metadata")}</Typography>
+            <Typography>
+              {t("label.metadata", {
+                defaultValue: "Metadata",
+              })}
+            </Typography>
             <JsonEditor
               className="span-all"
               data={state.value}

@@ -9,6 +9,7 @@ import { useSelectedLayers } from "hooks/layerHooks";
 import { PageBase } from "layout/PageBase";
 import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 import { LayersControl } from "components/map/controls/LayersControl";
+import { MapControlBase } from "components/map/controls/MapControlBase";
 import { MapContent } from "components/map/MapContent";
 import { SelectedLayer } from "components/map/SelectedLayer";
 
@@ -22,15 +23,19 @@ export function MapsPage() {
           fallbackRender={(errorProps) => (
             <LabeledRetryErrorFallback
               {...errorProps}
-              label={t("error.unableToLoadData")}
+              label={t("error.unableToLoadData", {
+                defaultValue: "Unable to load data",
+              })}
             />
           )}
         >
           <Suspense
             fallback={
-              <Fab size="small">
-                <CircularProgress />
-              </Fab>
+              <MapControlBase position="top-right">
+                <Fab size="small">
+                  <CircularProgress size={20} />
+                </Fab>
+              </MapControlBase>
             }
           >
             <DataLoader />

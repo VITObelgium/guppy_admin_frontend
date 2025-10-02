@@ -81,7 +81,9 @@ export function SimpleFileUpload(props: Props) {
       sx={{
         ...sx,
         "&.linked.different-values .MuiInputBase-root:after": {
-          content: `'(${t("label.multiple")})'`,
+          content: `'(${t("label.multiple", {
+            defaultValue: "Multiple",
+          })})'`,
         },
       }}
       placeholder={
@@ -89,7 +91,9 @@ export function SimpleFileUpload(props: Props) {
           ? state.value[0].name
           : state.value
             ? state.value.name
-            : t("label.uploadFile")
+            : t("label.uploadFile", {
+                defaultValue: "Upload file",
+              })
       }
       helperText={
         isError ? errors.map((e) => e?.message || "").join(", ") : helperText
@@ -100,7 +104,9 @@ export function SimpleFileUpload(props: Props) {
           ? state.value[0].name
           : state.value
             ? state.value.name
-            : t("label.chooseAFile")
+            : t("label.chooseAFile", {
+                defaultValue: "Choose a file",
+              })
       }
       slotProps={{
         input: {
@@ -111,7 +117,9 @@ export function SimpleFileUpload(props: Props) {
                   ? state.value[0].name
                   : state.value
                     ? state.value.name
-                    : t("label.chooseAFile")}
+                    : t("label.chooseAFile", {
+                        defaultValue: "Choose a file",
+                      })}
               </Button>
             </InputAdornment>
           ),

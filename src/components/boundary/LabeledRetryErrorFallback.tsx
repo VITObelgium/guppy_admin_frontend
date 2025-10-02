@@ -45,7 +45,11 @@ export function LabeledRetryErrorFallback(props: Props) {
   return (
     <Styled {...divProps} className={`${className} ${direction}`}>
       <Typography color={color}>{parsedMessage}</Typography>
-      <Tooltip title={t("label.retry")}>
+      <Tooltip
+        title={t("label.retry", {
+          defaultValue: "Retry",
+        })}
+      >
         <IconButton onClick={onClick} color={color}>
           <Refresh />
         </IconButton>

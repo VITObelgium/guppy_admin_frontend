@@ -60,7 +60,9 @@ export function Select<V = Value>(props: Props<V | string>) {
       } ${isDirty ? "disable-visual-linked" : "linked"} ${variant}`}
       sx={{
         "&.linked.different-values .MuiInputBase-root:after": {
-          content: `'(${t("label.multiple")})'`,
+          content: `'(${t("label.multiple", {
+            defaultValue: "Multiple",
+          })})'`,
         },
       }}
       onClick={(e) => e.stopPropagation()}

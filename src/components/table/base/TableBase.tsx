@@ -71,7 +71,9 @@ export function TableBase<T extends ObjectWithUniqueId>(props: Props<T>) {
 
   const {
     data,
-    noDataLabel = t("label.noResultsFound"),
+    noDataLabel = t("label.noResultsFound", {
+      defaultValue: "No results found",
+    }),
     selected,
     columns,
     onSelect = () => {},
@@ -83,7 +85,9 @@ export function TableBase<T extends ObjectWithUniqueId>(props: Props<T>) {
       rowsPerPageOptions: [10, 25, 50, 100],
       onPageChange: onDefaultPageChange,
       onRowsPerPageChange: onDefaultRowsPerPageChange,
-      labelRowsPerPage: t("label.rowsPerPage"),
+      labelRowsPerPage: t("label.rowsPerPage", {
+        defaultValue: "Rows per page",
+      }),
       color: "#292727",
     },
     CustomPagination,
