@@ -1,11 +1,15 @@
-import { Edit, Map, Panorama, ShapeLine } from "@mui/icons-material";
-import { Tooltip, Typography } from "@mui/material";
-import type { StandardSchemaV1 } from "@tanstack/react-form";
-import axios from "axios";
-import type { FeatureCollection } from "geojson";
-import z from "zod";
-
+import { useState } from "react";
+import {
+  Check,
+  Copy,
+  Image,
+  Map as MapIcon,
+  Pencil,
+  Spline,
+  Trash2,
+} from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import {
   useMutation,
   useQuery,
@@ -14,18 +18,29 @@ import {
 } from "@tanstack/react-query";
 import { useSearch } from "@tanstack/react-router";
 
+import type { StandardSchemaV1 } from "@tanstack/react-form";
+import axios from "axios";
+import { RouterIconButton } from "components/router/RouterIconButton";
+import type { SortableColumn } from "components/table/base/SortableTableHeader";
+import type { FeatureCollection } from "geojson";
 import { useAppForm } from "hooks/formHooks";
-import { useCurrentDomain, useThemeContext } from "hooks/mediaHooks";
-
+import { useCurrentDomain } from "hooks/mediaHooks";
 import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
 import type { Layer, TileRecord, UploadLayer } from "types/layers";
 import type { PagedFilterQuery } from "types/query";
 import type { PagedResult } from "types/table";
 import { LayerUtils } from "utils/LayerUtils";
-import { CopyToClipboard } from "components/layer/CopyToClipboard";
-import { DeleteLayerIconButton } from "components/layer/DeleteLayerIconButton";
-import { RouterIconButton } from "components/router/RouterIconButton";
-import type { SortableColumn } from "components/table/base/SortableTableHeader";
+import z from "zod";
+
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+import { useTheme } from "@/context/ThemeContext";
 
 export function useLayers(query?: PagedFilterQuery) {
   async function queryFn() {
@@ -93,11 +108,11 @@ export function useLayerStatsGeoJSON(name: string) {
   const { data } = useLayerStats(name);
 
   function tile2lon(x: number, z: number) {
-    return (x / Math.pow(2, z)) * 360 - 180;
+    return (x / 2 ** z) * 360 - 180;
   }
 
   function tile2lat(y: number, z: number) {
-    const n = Math.PI - (2 * Math.PI * y) / Math.pow(2, z);
+    const n = Math.PI - (2 * Math.PI * y) / 2 ** z;
     return (180 / Math.PI) * Math.atan(Math.sinh(n));
   }
 
@@ -229,8 +244,9 @@ export function useMapLayerType() {
 
 export function useLayerColumns(): SortableColumn<Layer>[] {
   const { t } = useTranslation();
-  const { themeColorMode: mode } = useThemeContext();
+  const { theme: mode } = useTheme();
   const { mapLayerType, mapLayerTypeToURL } = useMapLayerType();
+  const viewOnMap = t("label.viewOnMap", { defaultValue: "View on map" });
 
   return [
     {
@@ -244,26 +260,12 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
       label: t("label.path", { defaultValue: "File location" }),
       sortable: false,
       render: (i: Layer) => (
-        <span style={{ display: "flex" }}>
-          <Tooltip title={i.filePath}>
-            <Typography
-              variant="caption"
-              component="p"
-              overflow="hidden"
-              textOverflow="ellipsis"
-              sx={{ maxWidth: "130px", alignSelf: "center" }}
-            >
-              {i.filePath}
-            </Typography>
-          </Tooltip>
-          <CopyToClipboard
-            tooltip={t("message.copyDataPath", {
-              defaultValue: "Copy data path",
-            })}
-            copyText={i.filePath}
-            size="small"
-          />
-        </span>
+        <LayerPathCell
+          value={i.filePath}
+          copyLabel={t("message.copyDataPath", {
+            defaultValue: "Copy data path",
+          })}
+        />
       ),
     },
     {
@@ -271,26 +273,12 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
       label: t("label.dataPath", { defaultValue: "Data path" }),
       sortable: false,
       render: (i: Layer) => (
-        <span style={{ display: "flex" }}>
-          <Tooltip title={i.dataPath}>
-            <Typography
-              variant="caption"
-              component="p"
-              overflow="hidden"
-              textOverflow="ellipsis"
-              sx={{ maxWidth: "130px", alignSelf: "center" }}
-            >
-              {i.dataPath}
-            </Typography>
-          </Tooltip>
-          <CopyToClipboard
-            tooltip={t("message.copyDataPath", {
-              defaultValue: "Copy data paths",
-            })}
-            copyText={i.dataPath}
-            size="small"
-          />
-        </span>
+        <LayerPathCell
+          value={i.dataPath}
+          copyLabel={t("message.copyDataPath", {
+            defaultValue: "Copy data path",
+          })}
+        />
       ),
     },
     {
@@ -301,14 +289,15 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
         const type = mapLayerType(i);
 
         return (
-          <Typography
-            component="span"
-            sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}
-          >
+          <span className="inline-flex items-center gap-2">
             {type}
-            {type === "Vector" && <ShapeLine fontSize="small" />}
-            {type === "Raster" && <Panorama fontSize="small" />}
-          </Typography>
+            {type === "Vector" && (
+              <Spline aria-hidden="true" className="size-4 fill-none" />
+            )}
+            {type === "Raster" && (
+              <Image aria-hidden="true" className="size-4 fill-none" />
+            )}
+          </span>
         );
       },
     },
@@ -316,66 +305,158 @@ export function useLayerColumns(): SortableColumn<Layer>[] {
       property: "url",
       label: t("label.url", { defaultValue: "URL" }),
       sortable: false,
-      render: (i: Layer) => {
-        return (
-          <span style={{ display: "inline-flex" }}>
-            <Typography
-              component="p"
-              overflow="hidden"
-              textOverflow="ellipsis"
-              sx={{
-                maxWidth: "130px",
-                alignSelf: "center",
-                whiteSpace: "nowrap",
-              }}
-            >
-              {mapLayerTypeToURL(i)}&nbsp;
-            </Typography>
-            <CopyToClipboard
-              tooltip={t("message.copyMapURL", {
-                defaultValue: "Copy layer URL",
-              })}
-              copyText={mapLayerTypeToURL(i)}
-              size="small"
-            />
-          </span>
-        );
-      },
+      render: (i: Layer) => (
+        <LayerPathCell
+          value={mapLayerTypeToURL(i)}
+          copyLabel={t("message.copyMapURL", {
+            defaultValue: "Copy layer URL",
+          })}
+        />
+      ),
     },
     {
       property: "actions",
       label: "",
       render: (i: Layer) => (
-        <>
-          <Tooltip
-            title={t("label.viewOnMap", { defaultValue: "View on map" })}
-            placement="left"
-          >
-            <RouterIconButton
-              to="/maps"
-              search={(prev) => ({
-                ...prev,
-                sl: [i.id],
-                bgl: mode == "dark" ? 1 : 2,
-              })}
-              size="small"
+        <span className="inline-flex items-center gap-1">
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <RouterIconButton
+                  to="/maps"
+                  search={(prev) => ({
+                    ...prev,
+                    sl: [i.id],
+                    bgl: mode === "dark" ? 1 : 2,
+                  })}
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={viewOnMap}
+                />
+              }
             >
-              <Map fontSize="small" />
-            </RouterIconButton>
+              <MapIcon aria-hidden="true" className="fill-none" />
+            </TooltipTrigger>
+            <TooltipContent side="left">{viewOnMap}</TooltipContent>
           </Tooltip>
           <RouterIconButton
             to="/layers/$name"
             params={{ name: i.layerName }}
-            size="small"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("label.editLayer", {
+              defaultValue: "Edit layer: {{name}}",
+              name: i.effectiveLabel,
+            })}
           >
-            <Edit fontSize="small" />
+            <Pencil aria-hidden="true" className="fill-none" />
           </RouterIconButton>
-          <DeleteLayerIconButton size="small" name={i.layerName} />
-        </>
+          <DeleteLayerAction name={i.layerName} />
+        </span>
       ),
       sortable: false,
     },
   ];
+}
+
+interface PathCellProps {
+  value: string | null;
+  copyLabel: string;
+}
+
+function LayerPathCell(props: PathCellProps) {
+  const { value, copyLabel } = props;
+  const [copied, setCopied] = useState(false);
+
+  async function onCopy() {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 650);
+    } catch (error) {
+      console.error("Could not copy to clipboard", error);
+    }
+  }
+
+  if (!value) return null;
+  return (
+    <span className="inline-flex max-w-full items-center gap-1">
+      <Tooltip>
+        <TooltipTrigger
+          render={<span className="max-w-32.5 truncate text-xs" />}
+        >
+          {value}
+        </TooltipTrigger>
+        <TooltipContent className="max-w-sm wrap-anywhere">
+          {value}
+        </TooltipContent>
+      </Tooltip>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              onClick={onCopy}
+              aria-label={copyLabel}
+            />
+          }
+        >
+          {copied ? (
+            <Check aria-hidden="true" className="fill-none" />
+          ) : (
+            <Copy aria-hidden="true" className="fill-none" />
+          )}
+        </TooltipTrigger>
+        <TooltipContent>{copyLabel}</TooltipContent>
+      </Tooltip>
+    </span>
+  );
+}
+
+interface DeleteLayerActionProps {
+  name: string;
+}
+
+function DeleteLayerAction(props: DeleteLayerActionProps) {
+  const { name } = props;
+  const { t } = useTranslation();
+  const [deleted, setDeleted] = useState(false);
+  const { mutate, isPending } = useDeleteLayer(name);
+
+  function onDelete() {
+    mutate(undefined, {
+      onSuccess() {
+        setDeleted(true);
+        window.setTimeout(() => setDeleted(false), 650);
+      },
+    });
+  }
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon-sm"
+      aria-label={t("label.deleteLayer", {
+        defaultValue: "Delete layer: {{name}}",
+        name,
+      })}
+      aria-busy={isPending}
+      disabled={isPending}
+      onClick={onDelete}
+    >
+      {isPending ? (
+        <Spinner className="fill-none" />
+      ) : deleted ? (
+        <Check aria-hidden="true" className="fill-none" />
+      ) : (
+        <Trash2 aria-hidden="true" className="fill-none" />
+      )}
+    </Button>
+  );
 }
 
 export function useLayerForm<D extends Layer = Layer>(

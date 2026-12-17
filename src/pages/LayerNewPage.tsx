@@ -1,24 +1,24 @@
 import { Suspense } from "react";
-import { styled } from "@mui/material";
-import { enqueueSnackbar } from "notistack";
-import { ErrorBoundary } from "react-error-boundary";
-
 import { useTranslation } from "react-i18next";
+
 import { useNavigate } from "@tanstack/react-router";
 
-import { useNewUploadLayer, useUploadLayer } from "hooks/layerHooks";
-
-import type { FormOnSubmit } from "types/form";
-import type { UploadLayer } from "types/layers";
-import { PageBase } from "layout/PageBase";
 import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 import { LayerCreateForm } from "components/form/layer/LayerCreateForm";
+import { useNewUploadLayer, useUploadLayer } from "hooks/layerHooks";
+import { PageBase } from "layout/PageBase";
+import { ErrorBoundary } from "react-error-boundary";
+import { toast } from "sonner";
+import type { FormOnSubmit } from "types/form";
+import type { UploadLayer } from "types/layers";
+
+import { Spinner } from "@/components/ui/spinner";
 
 export function LayerNewPage() {
   const { t } = useTranslation();
 
   return (
-    <Styles>
+    <PageBase className="grid bg-background">
       <ErrorBoundary
         fallbackRender={(errorProps) => (
           <LabeledRetryErrorFallback
@@ -29,11 +29,18 @@ export function LayerNewPage() {
           />
         )}
       >
-        <Suspense>
+        <Suspense
+          fallback={
+            <Spinner
+              className="m-4 fill-none"
+              aria-label={t("label.loading")}
+            />
+          }
+        >
           <DataLoader />
         </Suspense>
       </ErrorBoundary>
-    </Styles>
+    </PageBase>
   );
 }
 
@@ -47,20 +54,16 @@ function DataLoader() {
     await create(value, {
       onSuccess: (created: boolean) => {
         if (!created)
-          return enqueueSnackbar(
+          return toast.error(
             t("error.oopsSomethingWentWrong", {
               defaultValue: "Oops, something went wrong",
-            }),
-            {
-              variant: "error",
-            }
+            })
           );
-        enqueueSnackbar(
+        toast.success(
           t("message.layerCreated", {
             defaultValue: 'Layer "{{layerName}}" created',
             layerName: value.layerName,
-          }),
-          { variant: "success" }
+          })
         );
         navigate({
           to: `/layers/${value.layerName}`,
@@ -81,29 +84,3 @@ function DataLoader() {
     />
   );
 }
-
-const Styles = styled(PageBase)`
-  & > form {
-    display: grid;
-    grid-auto-rows: min-content;
-    grid-template-columns: 1fr 1fr 1fr;
-
-    gap: ${({ theme }) => theme.spacing(2)};
-    padding: ${({ theme }) => theme.spacing(2, 2)};
-
-    & > .title {
-      display: flex;
-      gap: ${({ theme }) => theme.spacing(1)};
-      & > span {
-        flex: 1;
-        align-self: center;
-      }
-    }
-    & > .span-2 {
-      grid-column-end: span 2;
-    }
-    & > .span-all {
-      grid-column-end: span 3;
-    }
-  }
-`;

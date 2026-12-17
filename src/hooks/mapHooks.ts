@@ -1,10 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { VectorTile } from "@mapbox/vector-tile";
-import type { LngLatBoundsLike, MapSourceDataEvent } from "maplibre-gl";
-import Pbf from "pbf";
+
 import type { MapRef } from "react-map-gl/maplibre";
+import {
+  type LngLatBoundsLike,
+  type MapSourceDataEvent,
+  VectorTileSource,
+} from "maplibre-gl";
 
 import { useNavigate, useSearch } from "@tanstack/react-router";
+
+import { VectorTile } from "@mapbox/vector-tile";
+import { PbfReader } from "pbf";
 
 export const backgroundLayers = [
   {
@@ -69,10 +75,10 @@ export function useVectorSourceLayerName(
 
     const onSourceData = (e: MapSourceDataEvent) => {
       if (e?.sourceId !== sourceId) return;
-      if ((e.tile?.latestRawTileData as ArrayBuffer)?.byteLength > 0) {
-        const raw: ArrayBuffer = e.tile.latestRawTileData;
+      const raw = e.tile?.latestRawTileData;
+      if (raw?.byteLength) {
         const buf = new Uint8Array(raw);
-        const vt = new VectorTile(new Pbf(buf));
+        const vt = new VectorTile(new PbfReader(buf));
         const names = Object.keys(vt.layers);
         if (names && names.length > 0) {
           setNames(names);
@@ -83,14 +89,10 @@ export function useVectorSourceLayerName(
       }
     };
 
-    // Also try once if source already loaded
-    const source: any = map.getSource(sourceId);
-    const maybeFromSource =
-      source?.vectorLayers?.map((vl: any) => vl.id) ??
-      source?._vectorLayerIds ??
-      [];
-
-    if (maybeFromSource.length) setNames(maybeFromSource);
+    const source = map.getSource(sourceId);
+    if (source instanceof VectorTileSource && source.vectorLayerIds?.length) {
+      setNames(source.vectorLayerIds);
+    }
 
     map.on("sourcedata", onSourceData);
     return () => {

@@ -1,10 +1,12 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
-import type { MapLibreEvent } from "maplibre-gl";
-import { ErrorBoundary } from "react-error-boundary";
+
 import { Layer, Source, useMap } from "react-map-gl/maplibre";
+import type { MapStyleImageMissingEvent } from "maplibre-gl";
 
 import { useLayerStats, useLayerStatsGeoJSON } from "hooks/layerHooks";
-import { useThemeContext } from "hooks/mediaHooks";
+import { ErrorBoundary } from "react-error-boundary";
+
+import { useTheme } from "@/context/ThemeContext";
 
 interface Props {
   layerName: string;
@@ -31,7 +33,7 @@ export function LayerStatsLayer(props: Props) {
 
 function DataLoader(props: Props) {
   const { layerName } = props;
-  const { themeColorMode: mode } = useThemeContext();
+  const { theme: mode } = useTheme();
   const { data } = useLayerStats(layerName);
   const { data: geojson } = useLayerStatsGeoJSON(layerName);
   const { current: map } = useMap();
@@ -62,12 +64,11 @@ function DataLoader(props: Props) {
 
   useEffect(() => {
     if (!map) return;
+    const currentMap = map;
     const zoomDelta = 2;
-    const onZoom = (
-      e: MapLibreEvent<MouseEvent | TouchEvent | WheelEvent | undefined>
-    ) => {
+    function onZoom() {
       const current = Math.min(
-        Math.max(Math.floor(e.target.getZoom()), minMax.minZoom),
+        Math.max(Math.floor(currentMap.getZoom()), minMax.minZoom),
         minMax.maxZoom
       );
       if (current < minMax.maxZoom - zoomDelta) {
@@ -75,98 +76,108 @@ function DataLoader(props: Props) {
       } else if (current > minMax.minZoom - zoomDelta) {
         setZ(current + zoomDelta);
       } else setZ(current);
-      map.off("idle", onZoom);
-    };
-    map.on("styleimagemissing", createMissingIcon);
+      currentMap.off("idle", onZoom);
+    }
     map.on("zoom", onZoom);
     map.on("idle", onZoom);
 
     return () => {
+      map.off("idle", onZoom);
       map.off("zoom", onZoom);
-      map.off("styleimagemissing", createMissingIcon);
     };
   }, [map, minMax]);
 
-  async function createMissingIcon(e: MapLibreEvent) {
-    const map = e.target;
-    //@ts-ignore
-    const { id } = e;
-    // Expect ids like "count-123"
-    const m = /^count-(.+)$/.exec(id);
-    if (!m || map.hasImage(id)) return;
+  useEffect(
+    function syncCountIcons() {
+      if (!map) return;
+      map.on("styleimagemissing", onMissingIcon);
+      return () => {
+        map.off("styleimagemissing", onMissingIcon);
+      };
 
-    const label = decodeURIComponent(m[1]); // supports "1", "12", "99+", etc.
-    const svg = makeCountSVG(label, {
-      size: 48,
-      bg: "none",
-      fill: mode === "dark" ? "#ffffffcf" : "#1e1e50d8",
-      fontFamily: "sans-serif",
-      fontSizePx: 16,
-    });
+      async function onMissingIcon(e: MapStyleImageMissingEvent) {
+        const { target: map, id } = e;
+        // Expect ids like "count-123"
+        const m = /^count-(.+)$/.exec(id);
+        if (!m || map.hasImage(id)) return;
 
-    try {
-      const img = await svgToImage(svg);
-      if (!map.hasImage(id)) {
-        const addOpts = { pixelRatio: Math.ceil(window.devicePixelRatio || 1) };
-        map.addImage(id, img, addOpts);
+        const label = decodeURIComponent(m[1]); // supports "1", "12", "99+", etc.
+        const svg = makeCountSVG(label, {
+          size: 48,
+          bg: "none",
+          fill: mode === "dark" ? "#ffffffcf" : "#1e1e50d8",
+          fontFamily: "sans-serif",
+          fontSizePx: 16,
+        });
+
+        try {
+          const img = await svgToImage(svg);
+          if (!map.hasImage(id)) {
+            const addOpts = {
+              pixelRatio: Math.ceil(window.devicePixelRatio || 1),
+            };
+            map.addImage(id, img, addOpts);
+          }
+        } catch (e) {
+          // noop — if conversion fails, just don't add the image
+          console.log("          EEERRRROOOOOOOOOOOOOOOOORr", e);
+        }
       }
-    } catch (e) {
-      // noop — if conversion fails, just don't add the image
-      console.log("          EEERRRROOOOOOOOOOOOOOOOORr", e);
-    }
-  }
 
-  function makeCountSVG(
-    text: string,
-    {
-      size,
-      bg,
-      fill,
-      fontFamily,
-      fontSizePx,
-    }: Required<Omit<CountIconOpts, "pixelRatio">>
-  ): string {
-    const s = size;
-    const radius = s / 2;
-    const dy = Math.round(fontSizePx * 0.35); // visually center text
-    const bgElem =
-      bg === "none"
-        ? ""
-        : `<circle cx="${radius}" cy="${radius}" r="${radius}" fill="${bg}" />`;
+      function makeCountSVG(
+        text: string,
+        {
+          size,
+          bg,
+          fill,
+          fontFamily,
+          fontSizePx,
+        }: Required<Omit<CountIconOpts, "pixelRatio">>
+      ): string {
+        const s = size;
+        const radius = s / 2;
+        const dy = Math.round(fontSizePx * 0.35); // visually center text
+        const bgElem =
+          bg === "none"
+            ? ""
+            : `<circle cx="${radius}" cy="${radius}" r="${radius}" fill="${bg}" />`;
 
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">${bgElem}
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}">${bgElem}
             <text x="50%" y="50%" dy="${dy}" text-anchor="middle"
             font-family="${escapeAttr(fontFamily)}" font-size="${fontSizePx}" font-weight="700" fill="${fill}">${escapeText(text)}</text></svg>`.trim();
-  }
+      }
 
-  function escapeAttr(s: string) {
-    return s.replace(/"/g, "&quot;");
-  }
-  function escapeText(s: string) {
-    return s.replace(
-      /[&<>]/g,
-      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!
-    );
-  }
+      function escapeAttr(s: string) {
+        return s.replace(/"/g, "&quot;");
+      }
+      function escapeText(s: string) {
+        return s.replace(
+          /[&<>]/g,
+          (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c] ?? ""
+        );
+      }
 
-  async function svgToImage(
-    svg: string
-  ): Promise<ImageBitmap | HTMLImageElement> {
-    const blob = new Blob([svg], { type: "image/svg+xml" });
-    // Fallback to HTMLImageElement
-    const url = URL.createObjectURL(blob);
-    try {
-      const img = await new Promise<HTMLImageElement>((res, rej) => {
-        const i = new Image();
-        i.onload = () => res(i);
-        i.onerror = rej;
-        i.src = url;
-      });
-      return img;
-    } finally {
-      URL.revokeObjectURL(url);
-    }
-  }
+      async function svgToImage(
+        svg: string
+      ): Promise<ImageBitmap | HTMLImageElement> {
+        const blob = new Blob([svg], { type: "image/svg+xml" });
+        // Fallback to HTMLImageElement
+        const url = URL.createObjectURL(blob);
+        try {
+          const img = await new Promise<HTMLImageElement>((res, rej) => {
+            const i = new Image();
+            i.onload = () => res(i);
+            i.onerror = rej;
+            i.src = url;
+          });
+          return img;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      }
+    },
+    [map, mode]
+  );
 
   if (
     minMax.min === Number.POSITIVE_INFINITY &&

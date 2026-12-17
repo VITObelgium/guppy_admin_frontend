@@ -1,20 +1,16 @@
 import { Suspense } from "react";
-import { AddToPhotos } from "@mui/icons-material";
-import { styled, TableContainer } from "@mui/material";
-import { ErrorBoundary } from "react-error-boundary";
-
+import { Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { useLayerColumns, useLayers } from "hooks/layerHooks";
-
-import { PageBase } from "layout/PageBase";
 import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 import { SimpleTableBoundaryWrapper } from "components/boundary/SimpleTableBoundaryWrapper";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
 import { TableSkeleton } from "components/skeletons/TableSkeleton";
 import { TableBase } from "components/table/base/TableBase";
-import { CustomPagination } from "components/table/CustomPagination";
 import { TableSearch } from "components/table/TableSearch";
+import { useLayerColumns, useLayers } from "hooks/layerHooks";
+import { PageBase } from "layout/PageBase";
+import { ErrorBoundary } from "react-error-boundary";
 
 interface Props {
   query: string;
@@ -30,8 +26,8 @@ export function LayersPage(props: Props) {
   const columns = useLayerColumns();
 
   return (
-    <Styles>
-      <div className="span-all header">
+    <PageBase className="grid min-h-0 min-w-0 grid-cols-1 grid-rows-[auto_minmax(0,1fr)] items-start gap-2 bg-background p-4 *:data-[slot=table-container]:max-h-full">
+      <div className="flex items-center justify-between gap-2">
         <TableSearch
           query={query}
           onChange={onQueryChange}
@@ -39,35 +35,30 @@ export function LayersPage(props: Props) {
             defaultValue: "Type to search",
           })}
         />
-        <RouterLinkButton
-          to="/layers/new"
-          startIcon={<AddToPhotos />}
-          color="secondary"
-        >
+        <RouterLinkButton to="/layers/new" variant="secondary">
+          <Plus className="fill-none" />
           {t("label.addLayer", { defaultValue: "Add Layer" })}
         </RouterLinkButton>
       </div>
-      <TableContainer>
-        <ErrorBoundary
-          key={query}
-          fallbackRender={(errorProps) => (
-            <SimpleTableBoundaryWrapper columns={columns} sortKEY="unset">
-              <LabeledRetryErrorFallback
-                {...errorProps}
-                direction="row"
-                label={t("error.unableToLoadData", {
-                  defaultValue: "Unable to load data",
-                })}
-              />
-            </SimpleTableBoundaryWrapper>
-          )}
-        >
-          <Suspense fallback={<TableSkeleton columns={columns} sortKEY="" />}>
-            <DataLoader {...props} />
-          </Suspense>
-        </ErrorBoundary>
-      </TableContainer>
-    </Styles>
+      <ErrorBoundary
+        key={query}
+        fallbackRender={(errorProps) => (
+          <SimpleTableBoundaryWrapper columns={columns}>
+            <LabeledRetryErrorFallback
+              {...errorProps}
+              direction="row"
+              label={t("error.unableToLoadData", {
+                defaultValue: "Unable to load data",
+              })}
+            />
+          </SimpleTableBoundaryWrapper>
+        )}
+      >
+        <Suspense fallback={<TableSkeleton columns={columns} />}>
+          <DataLoader {...props} />
+        </Suspense>
+      </ErrorBoundary>
+    </PageBase>
   );
 }
 
@@ -84,22 +75,6 @@ function DataLoader(props: Props) {
       limit={limit}
       onUpdate={onUpdate}
       stickyFooter
-      CustomPagination={CustomPagination}
     />
   );
 }
-
-const Styles = styled(PageBase)`
-  padding: ${({ theme }) => theme.spacing(2, 2)};
-  grid-template-rows: unset;
-  grid-auto-rows: min-content;
-  align-items: start;
-
-  & > .header {
-    display: flex;
-    gap: ${({ theme }) => theme.spacing(1)};
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: ${({ theme }) => theme.spacing(1)};
-  }
-`;

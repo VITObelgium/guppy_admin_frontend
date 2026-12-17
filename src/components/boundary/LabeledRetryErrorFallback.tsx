@@ -1,29 +1,26 @@
-import { HTMLAttributes, ReactNode } from "react";
-import { Refresh } from "@mui/icons-material";
-import {
-  IconButton,
-  IconButtonProps,
-  styled,
-  Tooltip,
-  Typography,
-} from "@mui/material";
-import { isAxiosError } from "axios";
-import { FallbackProps } from "react-error-boundary";
-
+import type { HTMLAttributes, ReactNode } from "react";
+import { RotateCw } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { useQueryErrorResetBoundary } from "@tanstack/react-query";
 
-interface Props
-  extends Omit<HTMLAttributes<HTMLDivElement>, "color">,
-    FallbackProps {
+import { isAxiosError } from "axios";
+import type { FallbackProps } from "react-error-boundary";
+
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+
+interface Props extends HTMLAttributes<HTMLDivElement>, FallbackProps {
   label: ReactNode;
-  color?: IconButtonProps["color"];
   direction?: "row" | "column";
 }
 
 export function LabeledRetryErrorFallback(props: Props) {
   const {
-    color = "default",
     direction = "column",
     label,
     resetErrorBoundary,
@@ -33,8 +30,9 @@ export function LabeledRetryErrorFallback(props: Props) {
   } = props;
   const { reset } = useQueryErrorResetBoundary();
   const { t } = useTranslation();
-  const parsedMessage = isAxiosError(error)
-    ? error.response?.data.message || label
+  const retryLabel = t("label.retry", { defaultValue: "Retry" });
+  const parsedMessage = isAxiosError<{ message?: string }>(error)
+    ? error.response?.data?.message || label
     : label;
 
   function onClick() {
@@ -43,27 +41,29 @@ export function LabeledRetryErrorFallback(props: Props) {
   }
 
   return (
-    <Styled {...divProps} className={`${className} ${direction}`}>
-      <Typography color={color}>{parsedMessage}</Typography>
-      <Tooltip
-        title={t("label.retry", {
-          defaultValue: "Retry",
-        })}
-      >
-        <IconButton onClick={onClick} color={color}>
-          <Refresh />
-        </IconButton>
+    <div
+      {...divProps}
+      className={`inline-flex items-center gap-1 ${direction === "row" ? "flex-row" : "flex-col"} ${className ?? ""}`}
+    >
+      <div role="alert" className="whitespace-normal">
+        {parsedMessage}
+      </div>
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={retryLabel}
+              onClick={onClick}
+            />
+          }
+        >
+          <RotateCw className="fill-none" />
+        </TooltipTrigger>
+        <TooltipContent>{retryLabel}</TooltipContent>
       </Tooltip>
-    </Styled>
+    </div>
   );
 }
-
-const Styled = styled("div")`
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-
-  &.row {
-    flex-direction: row;
-  }
-`;

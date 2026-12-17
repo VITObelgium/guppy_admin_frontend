@@ -1,17 +1,45 @@
-import { forwardRef } from "react";
-import { MenuItem, type MenuItemProps } from "@mui/material";
+import type { ComponentPropsWithRef } from "react";
+
 import { createLink, type LinkComponent } from "@tanstack/react-router";
 
-interface Props extends MenuItemProps<"a"> {}
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
-const CreatedForwardRef = forwardRef<HTMLAnchorElement, Props>((props, ref) => (
-  <MenuItem ref={ref} component="a" {...props} />
-));
+interface Props
+  extends ComponentPropsWithRef<"a">,
+    Pick<
+      ComponentPropsWithRef<typeof DropdownMenuItem>,
+      "closeOnClick" | "disabled" | "inset" | "label" | "variant"
+    > {}
 
-const CreatedButtonLinkComponent = createLink(CreatedForwardRef);
+function MenuLink({
+  children,
+  className,
+  closeOnClick,
+  disabled,
+  inset,
+  label,
+  variant,
+  ...props
+}: Props) {
+  return (
+    <DropdownMenuItem
+      render={<a {...props} />}
+      nativeButton={false}
+      className={className}
+      closeOnClick={closeOnClick}
+      disabled={disabled}
+      inset={inset}
+      label={label}
+      variant={variant}
+    >
+      {children}
+    </DropdownMenuItem>
+  );
+}
 
-export const RouterMenuItem: LinkComponent<typeof CreatedForwardRef> = (
-  props
-) => {
-  return <CreatedButtonLinkComponent preload={"intent"} {...props} />;
-};
+const CreatedMenuLink = createLink(MenuLink);
+
+export const RouterMenuItem: LinkComponent<typeof MenuLink> =
+  function RouterMenuItem(props) {
+    return <CreatedMenuLink preload="intent" {...props} />;
+  };

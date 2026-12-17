@@ -2,7 +2,6 @@ import { Layer as LayerComponent, Source, useMap } from "react-map-gl/maplibre";
 
 import { useMapLayerType } from "hooks/layerHooks";
 import { useVectorSourceLayerName } from "hooks/mapHooks";
-
 import type { Layer } from "types/layers";
 
 interface Props {

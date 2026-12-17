@@ -1,22 +1,18 @@
-import { styled } from "@mui/material";
+import type { ComponentPropsWithRef } from "react";
 
-import logo from "assets/guppy-logo-circle.svg";
+import { cn } from "@/lib/utils";
 
-export const PageBase = styled("main")`
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-rows: 1fr;
-  background-color: ${({ theme }) => theme.palette.background.paper};
+interface Props extends ComponentPropsWithRef<"main"> {}
 
-  &:before {
-    background: url(${logo}) no-repeat bottom right;
-    background-position: bottom -150px left -150px;
-    content: "";
-    position: fixed;
-    inset: 0;
-    opacity: 0.03;
-    pointer-events: none;
-    transform: scaleX(-1);
-  }
-`;
+export function PageBase(props: Props) {
+  const { className, ...mainProps } = props;
+  return (
+    <main
+      className={cn(
+        "page-base relative min-h-0 flex-1 overflow-auto bg-card",
+        className
+      )}
+      {...mainProps}
+    />
+  );
+}

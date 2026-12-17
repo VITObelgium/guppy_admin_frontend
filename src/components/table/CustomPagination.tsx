@@ -1,109 +1,99 @@
-import type { ChangeEvent, MouseEvent } from "react";
-import {
-  Link,
-  MenuItem,
-  Select,
-  styled,
-  Typography,
-  type SelectChangeEvent,
-  type TablePaginationProps,
-} from "@mui/material";
-
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
 
-type Props = TablePaginationProps & {
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { TableCell } from "@/components/ui/table";
+
+interface Props {
+  columnCount: number;
   totalCount: number;
   offset: number;
   limit: number;
-};
+  validLimits: number[];
+  sticky?: boolean;
+  onUpdate: (offset: number, limit: number) => void;
+}
 
 export function CustomPagination(props: Props) {
-  const { totalCount, offset, limit, onPageChange, onRowsPerPageChange } =
-    props;
+  const {
+    columnCount,
+    totalCount,
+    offset,
+    limit,
+    validLimits,
+    sticky,
+    onUpdate,
+  } = props;
   const { t } = useTranslation();
+  const limitLabelId = useId();
+  const limits = validLimits.includes(limit)
+    ? validLimits
+    : [...validLimits, limit];
 
-  const numPages = totalCount < limit ? 1 : 2;
+  function onLimitChange(value: string | null) {
+    if (value !== null) onUpdate(0, Number(value));
+  }
+
+  // A full response may have another page; the API does not return a grand total.
+  const canGoNext = totalCount >= limit;
 
   return (
-    <Styles colSpan={1000}>
-      <div>
-        <Typography>
+    <TableCell
+      colSpan={columnCount}
+      className={
+        sticky ? "sticky bottom-0 z-10 border-t bg-background" : undefined
+      }
+    >
+      <div className="flex flex-wrap items-center justify-between gap-4 px-2 py-2">
+        <p>
           {t("label.results", {
             count: totalCount,
             defaultValue: "{{count}} results",
           })}
-        </Typography>
-        <div className="rows-per-page">
-          <Typography>{t("label.itemsPerPage")}</Typography>
-          <Select<string>
-            variant="standard"
-            value={limit.toString()}
-            onChange={(e: SelectChangeEvent<string>) =>
-              onRowsPerPageChange !== undefined
-                ? onRowsPerPageChange(e as ChangeEvent<HTMLInputElement>)
-                : undefined
-            }
-            size="small"
-          >
-            <MenuItem value={10}>10</MenuItem>
-            <MenuItem value={25}>25</MenuItem>
-            <MenuItem value={50}>50</MenuItem>
-            <MenuItem value={100}>100</MenuItem>
+        </p>
+        <div className="flex items-center gap-2">
+          <span id={limitLabelId}>{t("label.itemsPerPage")}</span>
+          <Select value={String(limit)} onValueChange={onLimitChange}>
+            <SelectTrigger aria-labelledby={limitLabelId} size="sm">
+              <SelectValue>{limit}</SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {limits.map((option) => (
+                <SelectItem key={option} value={String(option)}>
+                  {option}
+                </SelectItem>
+              ))}
+            </SelectContent>
           </Select>
         </div>
-        <div className="actions">
-          <Link
-            className={offset === 0 || totalCount < 1 ? "disabled" : ""}
-            onClick={(e) => {
-              onPageChange(
-                e as unknown as MouseEvent<HTMLButtonElement>,
-                offset - limit
-              );
-            }}
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            disabled={offset === 0 || totalCount < 1}
+            onClick={() => onUpdate(Math.max(0, offset - limit), limit)}
           >
             {t("label.previousPage", { defaultValue: "Previous page" })}
-          </Link>
-          <Link
-            className={numPages === 1 || totalCount < 1 ? "disabled" : ""}
-            onClick={(e) => {
-              onPageChange(
-                e as unknown as MouseEvent<HTMLButtonElement>,
-                offset + limit
-              );
-            }}
+          </Button>
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            disabled={!canGoNext}
+            onClick={() => onUpdate(offset + limit, limit)}
           >
             {t("label.nextPage", { defaultValue: "Next page" })}
-          </Link>
+          </Button>
         </div>
       </div>
-    </Styles>
+    </TableCell>
   );
 }
-
-const Styles = styled("td")`
-  & > div {
-    display: flex;
-    padding: ${({ theme }) => theme.spacing(2, 3, 2, 2)};
-    align-items: center;
-    gap: ${({ theme }) => theme.spacing(2)};
-    justify-content: space-between;
-    & > .actions {
-      display: flex;
-      gap: ${({ theme }) => theme.spacing(2)};
-    }
-    & > .rows-per-page {
-      display: flex;
-      align-items: center;
-      gap: ${({ theme }) => theme.spacing(1)};
-    }
-    .MuiLink-root {
-      cursor: pointer;
-      color: ${({ theme }) => theme.palette.text.primary};
-      &.disabled {
-        text-decoration: none;
-        color: ${({ theme }) => theme.palette.text.disabled};
-        pointer-events: none;
-      }
-    }
-  }
-`;

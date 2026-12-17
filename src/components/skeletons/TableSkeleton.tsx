@@ -1,59 +1,46 @@
-import type { HTMLAttributes } from "react";
-import {
-  Skeleton,
-  styled,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableFooter,
-  TableRow,
-} from "@mui/material";
-import { random } from "lodash-es";
+import type { ComponentProps } from "react";
 
 import {
-  SortableColumn,
+  type SortableColumn,
   SortableTableHeader,
 } from "components/table/base/SortableTableHeader";
 
-interface Props<T extends {}> extends HTMLAttributes<HTMLDivElement> {
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableRow,
+} from "@/components/ui/table";
+
+interface Props<T> extends ComponentProps<typeof Table> {
   columns: SortableColumn<T>[];
-  sortKEY: string;
 }
 
-export function TableSkeleton<T extends {}>(props: Props<T>) {
-  const { columns, sortKEY, ...divProps } = props;
-  const numRows = new Array<number>(random(3, 10))
-    .fill(0)
-    .map((item, i) => item + i);
+export function TableSkeleton<T>(props: Props<T>) {
+  const { columns, ...tableProps } = props;
+  const rows = [1, 2, 3, 4, 5];
 
   return (
-    <Styles {...divProps}>
-      <Table size="small">
-        <SortableTableHeader<T>
-          columns={columns}
-          sortKEY={sortKEY}
-          onSort={() => {}}
-        />
-        <TableBody>
-          {numRows.map((n) => (
-            <TableRow key={`row-${n}`}>
-              {columns.map((c) => (
-                <TableCell key={`cell-${n}-${c.property}`}>
-                  <Skeleton width="100%" height="25px" />
-                </TableCell>
-              ))}
-            </TableRow>
-          ))}
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableCell colSpan={columns.length}></TableCell>
+    <Table aria-busy="true" {...tableProps}>
+      <SortableTableHeader columns={columns} />
+      <TableBody aria-hidden>
+        {rows.map((row) => (
+          <TableRow key={row}>
+            {columns.map((column) => (
+              <TableCell key={column.property}>
+                <Skeleton className="h-6 w-full" />
+              </TableCell>
+            ))}
           </TableRow>
-        </TableFooter>
-      </Table>
-    </Styles>
+        ))}
+      </TableBody>
+      <TableFooter aria-hidden>
+        <TableRow>
+          <TableCell colSpan={columns.length} />
+        </TableRow>
+      </TableFooter>
+    </Table>
   );
 }
-
-const Styles = styled(TableContainer)``;

@@ -1,64 +1,50 @@
-import { Link, styled, Toolbar, ToolbarProps, Typography } from "@mui/material";
-
+import type { ComponentPropsWithRef } from "react";
 import { useTranslation } from "react-i18next";
 
-interface Props extends ToolbarProps {}
+import { cn } from "@/lib/utils";
 
-export function Footer(props: Props) {
+interface Props extends ComponentPropsWithRef<"footer"> {}
+
+export function Footer({ className, ...props }: Props) {
   const { t } = useTranslation();
 
   return (
-    <Styles variant="small" component="footer" {...props}>
-      <Typography variant="small" className="space-between">
+    <footer
+      className={cn(
+        "flex min-h-8 flex-none flex-wrap items-center gap-x-4 gap-y-1 bg-shell px-4 py-1 text-[0.65rem] font-light text-shell-foreground sm:gap-x-8 sm:px-6",
+        className
+      )}
+      {...props}
+    >
+      <span>
         {t("label.appVersion", {
           version: APP_VERSION || "?",
           defaultValue: "App version: {{version}}",
         })}
-      </Typography>
-      <Typography variant="small" className="space-between">
+      </span>
+      <span>
         {t("label.latestRelease", {
           defaultValue: "Latest release: {{date}}",
           date: APP_RELEASE_DATE
             ? new Date(APP_RELEASE_DATE).toLocaleString()
             : t("label.unableToFetchReleaseDate"),
         })}
-      </Typography>
-      <Typography
-        variant="small"
-        component={Link}
-        href="https://vito.be"
-        target="_blank"
-        rel="noopener norefferer"
-        className="align-right italic"
-      >
-        {t("label.confidential", { defaultValue: "Confidential" })}
-      </Typography>
-      &nbsp;&nbsp;•&nbsp;&nbsp;
-      <Typography variant="small">
+      </span>
+      <span className="ml-auto inline-flex items-center gap-2">
+        <a
+          href="https://vito.be"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="italic underline"
+        >
+          {t("label.confidential", { defaultValue: "Confidential" })}
+        </a>
+        <span aria-hidden="true">•</span>
         {t("label.copyrightVITO", {
           defaultValue: "© {{year}} VITO",
           year: new Date().getFullYear(),
         })}
-      </Typography>
-    </Styles>
+      </span>
+    </footer>
   );
 }
-
-const Styles = styled(Toolbar)`
-  background-color: ${({ theme }) => theme.palette.primary.main};
-
-  &,
-  & > .MuiTypography-root {
-    color: ${({ theme }) =>
-      theme.palette.getContrastText(theme.palette.primary.main)};
-  }
-  .align-right {
-    margin-left: auto;
-  }
-  .italic {
-    font-style: italic;
-  }
-  .space-between + .space-between {
-    margin-left: ${({ theme }) => theme.spacing(4)};
-  }
-` as unknown as typeof Toolbar;

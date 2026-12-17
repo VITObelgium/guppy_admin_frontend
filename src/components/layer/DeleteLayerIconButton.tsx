@@ -1,93 +1,78 @@
-import { useState, type MouseEvent } from "react";
-import { Check, Delete } from "@mui/icons-material";
-import {
-  CircularProgress,
-  IconButton,
-  styled,
-  type IconButtonProps,
-} from "@mui/material";
-import { AnimatePresence, motion } from "motion/react";
+import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { Check, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import { useDeleteLayer } from "hooks/layerHooks";
+import { AnimatePresence, motion } from "motion/react";
 
-interface Props extends IconButtonProps {
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+
+interface Props extends ComponentProps<typeof Button> {
   name: string;
 }
-
-const variants = {
-  hidden: { opacity: 0, scale: 0.5 },
-  visible: { opacity: 1, scale: 1 },
-};
 
 export function DeleteLayerIconButton(props: Props) {
   const {
     name,
-    className,
-    size,
+    size = "icon",
+    disabled,
     onClick: onParentClick,
     ...buttonProps
   } = props;
+  const { t } = useTranslation();
   const [deleted, setDeleted] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const { mutateAsync: remove, isPending } = useDeleteLayer(name);
 
-  async function onClick(e: MouseEvent<HTMLButtonElement>) {
-    await remove();
-    setDeleted(true);
-    setTimeout(() => setDeleted(false), 650);
+  useEffect(() => () => clearTimeout(resetTimer.current), []);
 
-    if (onParentClick !== undefined) {
-      onParentClick(e);
+  async function onClick(event: Parameters<NonNullable<Props["onClick"]>>[0]) {
+    try {
+      await remove();
+    } catch {
+      // Mutation failures are reported by the query client's error handler.
+      return;
     }
+    clearTimeout(resetTimer.current);
+    setDeleted(true);
+    resetTimer.current = setTimeout(() => setDeleted(false), 650);
+    onParentClick?.(event);
   }
 
   return (
-    <Styles
+    <Button
+      type="button"
+      variant="ghost"
+      aria-label={t("label.deleteLayer", {
+        defaultValue: "Delete layer: {{name}}",
+        name,
+      })}
       {...buttonProps}
-      className={`${className ?? ""} ${isPending ? "loading" : "stale"}`}
+      disabled={disabled || isPending}
+      aria-busy={isPending}
       onClick={onClick}
       size={size}
     >
-      <AnimatePresence mode="wait" initial={false}>
-        {!deleted ? (
+      {isPending ? (
+        <Spinner className="fill-none" aria-label={t("label.loading")} />
+      ) : (
+        <AnimatePresence mode="wait" initial={false}>
           <motion.span
-            key="copy"
-            variants={variants}
-            initial="hidden"
-            animate="visible"
-            exit="hidden"
+            key={deleted ? "checkmark" : "delete"}
+            className="inline-flex"
+            initial={{ opacity: 0, scale: 0.5 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.5 }}
           >
-            <Delete fontSize={size} />
+            {deleted ? (
+              <Check className="fill-none" />
+            ) : (
+              <Trash2 className="fill-none" />
+            )}
           </motion.span>
-        ) : (
-          <motion.span
-            key="checkmark"
-            variants={variants}
-            initial="visible"
-            animate="visible"
-            exit="hidden"
-          >
-            <Check fontSize={size} />
-          </motion.span>
-        )}
-      </AnimatePresence>
-      <CircularProgress />
-    </Styles>
+        </AnimatePresence>
+      )}
+    </Button>
   );
 }
-
-const Styles = styled(IconButton)`
-  position: relative;
-
-  & > span {
-    aspect-ratio: 1;
-    height: 24px;
-  }
-
-  &.loading > .MuiCircularProgress-root {
-    display: inline-flex;
-  }
-  & > .MuiCircularProgress-root {
-    position: absolute;
-    display: none;
-  }
-`;

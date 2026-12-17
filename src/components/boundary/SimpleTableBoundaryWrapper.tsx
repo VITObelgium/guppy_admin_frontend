@@ -1,49 +1,39 @@
-import { ReactNode } from "react";
-import {
-  styled,
-  Table,
-  TableBody,
-  TableCell,
-  TableContainer,
-  TableFooter,
-  TableRow,
-} from "@mui/material";
+import type { ReactNode } from "react";
 
 import {
-  SortableColumn,
+  type SortableColumn,
   SortableTableHeader,
 } from "components/table/base/SortableTableHeader";
 
-interface Props<T extends {}> {
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableRow,
+} from "@/components/ui/table";
+
+interface Props<T> {
   columns: SortableColumn<T>[];
-  sortKEY: string;
   children: ReactNode;
 }
 
-export function SimpleTableBoundaryWrapper<T extends {}>(props: Props<T>) {
-  const { columns, sortKEY, children = null } = props;
+export function SimpleTableBoundaryWrapper<T>(props: Props<T>) {
+  const { columns, children } = props;
 
   return (
-    <Styles>
-      <Table size="small">
-        <SortableTableHeader<T>
-          columns={columns}
-          sortKEY={sortKEY}
-          onSort={() => {}}
-        />
-        <TableBody>
-          <TableRow>
-            <TableCell colSpan={columns.length}>{children}</TableCell>
-          </TableRow>
-        </TableBody>
-        <TableFooter>
-          <TableRow>
-            <TableCell colSpan={columns.length}></TableCell>
-          </TableRow>
-        </TableFooter>
-      </Table>
-    </Styles>
+    <Table>
+      <SortableTableHeader columns={columns} />
+      <TableBody>
+        <TableRow>
+          <TableCell colSpan={columns.length}>{children}</TableCell>
+        </TableRow>
+      </TableBody>
+      <TableFooter>
+        <TableRow>
+          <TableCell colSpan={columns.length} />
+        </TableRow>
+      </TableFooter>
+    </Table>
   );
 }
-
-const Styles = styled(TableContainer)``;

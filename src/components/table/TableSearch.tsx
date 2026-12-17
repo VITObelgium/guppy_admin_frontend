@@ -1,75 +1,93 @@
-import { useRef, type ChangeEvent } from "react";
-import { Close, Search } from "@mui/icons-material";
 import {
-  IconButton,
-  InputAdornment,
-  styled,
-  TextField,
-  type TextFieldProps,
-  type TextFieldVariants,
-} from "@mui/material";
+  type ChangeEvent,
+  type ComponentProps,
+  useEffect,
+  useMemo,
+  useRef,
+} from "react";
+import { Search, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
 import { debounce } from "lodash-es";
 
-type Props<Variant extends TextFieldVariants = TextFieldVariants> = Omit<
-  TextFieldProps<Variant>,
-  "onChange"
-> & {
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+interface Props
+  extends Omit<
+    ComponentProps<typeof Input>,
+    "onChange" | "value" | "defaultValue" | "ref" | "className"
+  > {
+  className?: string;
   query: string;
-  onChange: (v: string) => void;
-};
-
-export function TableSearch(props: Props) {
-  const { query, onChange: onParentChange, ...itemProps } = props;
-  const field = useRef<HTMLInputElement | null>(null);
-
-  function onChange(e: ChangeEvent<HTMLInputElement>) {
-    onParentChange(e.target.value);
-  }
-  const debouncedOnChange = debounce(onChange, 500);
-
-  return (
-    <Styles
-      size="small"
-      inputRef={field}
-      variant="standard"
-      defaultValue={query || ""}
-      onChange={debouncedOnChange}
-      {...itemProps}
-      slotProps={{
-        input: {
-          startAdornment: (
-            <InputAdornment position="start">
-              <Search fontSize="small" />
-            </InputAdornment>
-          ),
-          endAdornment: query ? (
-            <InputAdornment position="end">
-              <IconButton
-                size="small"
-                color="inherit"
-                onClick={() => {
-                  if (field && field.current) field.current.value = "";
-                  onParentChange("");
-                }}
-              >
-                <Close fontSize="small" color="inherit" />
-              </IconButton>
-            </InputAdornment>
-          ) : undefined,
-        },
-      }}
-    />
-  );
+  onChange: (value: string) => void;
 }
 
-const Styles = styled(TextField)`
-  min-width: 30%;
-  align-self: flex-start;
+export function TableSearch(props: Props) {
+  const {
+    query,
+    onChange: onQueryChange,
+    placeholder,
+    className,
+    ...inputProps
+  } = props;
+  const { t } = useTranslation();
+  const field = useRef<HTMLInputElement>(null);
+  const onDebouncedChange = useMemo(
+    () =>
+      debounce(
+        (value: string, commit: Props["onChange"]) => commit(value),
+        500
+      ),
+    []
+  );
 
-  fieldset {
-    border: none;
+  useEffect(() => {
+    if (field.current) field.current.value = query;
+    return () => onDebouncedChange.cancel();
+  }, [query, onDebouncedChange]);
+
+  function onChange(event: ChangeEvent<HTMLInputElement>) {
+    onDebouncedChange(event.currentTarget.value, onQueryChange);
   }
-  .MuiSvgIcon-root {
-    font-size: 14px;
+
+  function onClear() {
+    onDebouncedChange.cancel();
+    if (field.current) {
+      field.current.value = "";
+      field.current.focus();
+    }
+    onQueryChange("");
   }
-`;
+
+  return (
+    <div className="relative w-full min-w-0 sm:w-3/10">
+      <Search
+        aria-hidden
+        className="pointer-events-none absolute inset-s-3 top-1/2 z-10 size-4 -translate-y-1/2 fill-none text-muted-foreground"
+      />
+      <Input
+        ref={field}
+        type="search"
+        defaultValue={query}
+        onChange={onChange}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        {...inputProps}
+        className={`ps-9 pe-9 [&::-webkit-search-cancel-button]:hidden ${className ?? ""}`}
+      />
+      {query && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
+          className="absolute inset-e-0.5 top-1/2 -translate-y-1/2"
+          aria-label={t("label.clearSearch", { defaultValue: "Clear search" })}
+          onClick={onClear}
+        >
+          <X className="fill-none" />
+        </Button>
+      )}
+    </div>
+  );
+}

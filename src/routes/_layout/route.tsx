@@ -1,8 +1,7 @@
-import z from "zod";
-
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AppLayout } from "layout/AppLayout";
+import z from "zod";
 
 export const Route = createFileRoute("/_layout")({
   component: RouteComponent,

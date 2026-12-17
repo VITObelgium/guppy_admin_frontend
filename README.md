@@ -1,31 +1,20 @@
-# Installation guide
+# Guppy admin frontend
 
-#### Step 1 - Install degit
+React and TypeScript with Vite, TanStack Router, Query and Form, and shadcn/ui (Base UI) with Tailwind CSS.
 
-` npm install -g degit`
+## Development
 
-` yarn global add degit`
+Use Node.js 24 LTS or newer and pnpm 12.29.0.
 
-#### Step 2 - Use degit to create a new project
+```sh
+pnpm install --frozen-lockfile
+pnpm start
+```
 
-`degit https://github.com/VITO-RMA/vito-react-ts.git my-new-vite-project`
+Open `https://localhost:5173/guppy/admin/layers`. The development server uses the proxy settings in `vite.config.mts` to reach the Guppy backend.
 
-##### With Yarn v3
+Run `pnpm build` to type-check the app and write a production build to `build/`.
 
-`yarn dlx degit https://github.com/VITO-RMA/vito-react-ts.git project_name_frontend`
+## UI components
 
-#### Step 3 - Install yarn 3 (if needed)
-
-`yarn set version stable`
-
-#### Step 4 - To support features like go-to-definition a plugin like ZipFS is needed.
-
-`yarn dlx @yarnpkg/sdks vscode`
-
-#### Step 5 - Enable workspace version of typescript
-
-`ctrl + shift + p`
-
-`Select TypeScript Version`
-
-`Use Workspace Version`
+Shared primitives live in `src/components/ui/`. The shadcn configuration in `components.json` uses the Base Nova style and Lucide icons. Update the light and dark theme tokens in `src/styles/global.css` rather than hardcoding colors in feature components.

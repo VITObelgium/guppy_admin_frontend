@@ -1,131 +1,106 @@
-import { useState, type ReactNode } from "react";
-import {
-  Grow,
-  TableCell,
-  TableHead,
-  TableRow,
-  TableSortLabel,
-  type TableCellProps,
-} from "@mui/material";
+import { type ComponentProps, type ReactNode, useState } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
-import { TableSort, type SortDirection } from "types/table";
+import type { SortDirection, TableSort } from "types/table";
 import { cycleState } from "utils/ArrayUtils";
 
+import { Button } from "@/components/ui/button";
+import { TableHead, TableHeader, TableRow } from "@/components/ui/table";
+
 export interface SortableColumn<T> {
-  property: string | "actions";
-  render?:
-    | ((item: T, index: number) => ReactNode | ReactNode[])
-    | ((item: T) => ReactNode | ReactNode[]);
-  getClassNames?: (item: T, c?: SortableColumn<T>) => string;
-  label: string | ReactNode;
+  property: string;
+  render?: (item: T, index: number) => ReactNode;
+  getClassNames?: (item: T, column: SortableColumn<T>) => string;
+  label: ReactNode;
   labelClassName?: string;
   sortable?: boolean;
   collapsible?: boolean;
   align?: "left" | "right" | "center";
   direction?: SortDirection;
-  props?: TableCellProps;
+  props?: ComponentProps<typeof TableHead>;
 }
 
 interface Props<T> {
-  sortKEY: string;
   columns: SortableColumn<T>[];
   collapsibleRow?: boolean;
-  onSort: (sortedColumns: SortableColumn<T>[]) => void;
+  onSort?: (sortedColumns: SortableColumn<T>[]) => void;
   collapsed?: boolean;
 }
 
 export function SortableTableHeader<T>(props: Props<T>) {
   const { columns, collapsed, onSort, collapsibleRow = false } = props;
   const [sorted, setSorted] = useState<TableSort>({
-    direction: undefined,
     field: "",
+    direction: undefined,
   });
 
   function onRequestSort(property: string) {
-    const updatedColumns = columns.reduce(
-      (acc: SortableColumn<T>[], current: SortableColumn<T>) => {
-        if (current.property === property) {
-          const newDirection = cycleState<SortDirection>(
-            ["asc", "desc", undefined],
-            sorted.direction
-          );
-
-          setSorted({ field: property, direction: newDirection });
-          acc.push({
-            ...current,
-            direction: newDirection,
-          });
-          return acc;
-        }
-        acc.push({
-          ...current,
-          direction: undefined,
-        });
-        return acc;
-      },
-      []
+    const direction = cycleState<SortDirection>(
+      ["asc", "desc", undefined],
+      sorted.direction
     );
-    onSort(updatedColumns);
+    setSorted({ field: property, direction });
+    onSort?.(
+      columns.map((column) => ({
+        ...column,
+        direction: column.property === property ? direction : undefined,
+      }))
+    );
   }
 
   return (
-    <TableHead>
+    <TableHeader className="sticky top-0 z-10 bg-background">
       <TableRow>
-        {collapsibleRow && <TableCell></TableCell>}
-        {columns.map((column, i) => (
-          <TableCell
-            key={`${column.property.toString()}_${i}`}
-            align={column.align}
-            sortDirection={column.direction}
-            {...(column.props || {})}
-            style={column.collapsible === true ? { padding: "0" } : undefined}
-            className={column.labelClassName}
-          >
-            <Grow
-              in={
-                column.collapsible !== true ||
-                (column.collapsible === true && collapsed !== false)
-              }
-              style={{ transformOrigin: "right center" }}
-              unmountOnExit
-            >
-              <div
-                style={
-                  column.collapsible === true
-                    ? { padding: "6px 24px 6px 16px" }
+        {collapsibleRow && <TableHead scope="col" />}
+        {columns.map((column) => {
+          const direction = sorted.field
+            ? sorted.field === column.property
+              ? sorted.direction
+              : undefined
+            : column.direction;
+          const canSort =
+            onSort &&
+            column.sortable !== false &&
+            column.property !== "actions";
+          const SortIcon =
+            direction === "asc"
+              ? ArrowUp
+              : direction === "desc"
+                ? ArrowDown
+                : ArrowUpDown;
+          return (
+            <TableHead
+              key={column.property}
+              scope="col"
+              aria-sort={
+                direction === "asc"
+                  ? "ascending"
+                  : direction === "desc"
+                    ? "descending"
                     : undefined
-                }
-              >
-                {column.sortable !== false && (
-                  <TableSortLabel
-                    active={
-                      column.property === sorted.field &&
-                      sorted.direction !== undefined
-                    }
-                    direction={sorted.direction || "asc"}
-                    onClick={() =>
-                      column.property !== "actions"
-                        ? onRequestSort(column.property)
-                        : undefined
-                    }
+              }
+              {...column.props}
+              className={`${column.align === "right" || column.property === "actions" ? "text-right" : column.align === "center" ? "text-center" : "text-left"} ${column.labelClassName ?? ""} ${column.props?.className ?? ""}`}
+            >
+              {!(column.collapsible && collapsed === false) &&
+                (canSort ? (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    className="-mx-2 px-2"
+                    onClick={() => onRequestSort(column.property)}
                   >
                     {column.label}
-                    {column.property === sorted.field &&
-                      sorted.direction !== undefined && (
-                        <span className="sr-only">
-                          {sorted.direction === "desc"
-                            ? "sorted descending"
-                            : "sorted ascending"}
-                        </span>
-                      )}
-                  </TableSortLabel>
-                )}
-                {column.sortable === false ? column.label : null}
-              </div>
-            </Grow>
-          </TableCell>
-        ))}
+                    <SortIcon className="fill-none" />
+                  </Button>
+                ) : (
+                  column.label
+                ))}
+            </TableHead>
+          );
+        })}
       </TableRow>
-    </TableHead>
+    </TableHeader>
   );
 }

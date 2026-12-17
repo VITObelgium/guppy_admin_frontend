@@ -1,17 +1,36 @@
-import { forwardRef } from "react";
-import { Tab, type TabProps } from "@mui/material";
+import type { ComponentPropsWithRef } from "react";
+
 import { createLink, type LinkComponent } from "@tanstack/react-router";
 
-interface Props extends TabProps<"a"> {}
+import { TabsTrigger } from "@/components/ui/tabs";
 
-const CreatedForwardRef = forwardRef<HTMLAnchorElement, Props>((props, ref) => (
-  <Tab ref={ref} component="a" {...props} />
-));
+interface Props
+  extends ComponentPropsWithRef<"a">,
+    Pick<ComponentPropsWithRef<typeof TabsTrigger>, "disabled" | "value"> {}
 
-const CreatedButtonTabComponent = createLink(CreatedForwardRef);
+function TabLink({ children, className, disabled, value, ...props }: Props) {
+  return (
+    <TabsTrigger
+      render={<a {...props} />}
+      nativeButton={false}
+      className={className}
+      disabled={disabled}
+      value={value}
+    >
+      {children}
+    </TabsTrigger>
+  );
+}
 
-export const RouterTabButton: LinkComponent<typeof CreatedForwardRef> = (
-  props
-) => {
-  return <CreatedButtonTabComponent preload={"intent"} {...props} />;
-};
+const CreatedTabLink = createLink(TabLink);
+
+export const RouterTabButton: LinkComponent<typeof TabLink> =
+  function RouterTabButton(props) {
+    return (
+      <CreatedTabLink
+        preload="intent"
+        activeOptions={{ includeSearch: false }}
+        {...props}
+      />
+    );
+  };

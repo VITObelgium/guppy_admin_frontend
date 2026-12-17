@@ -1,8 +1,7 @@
-import { z } from "zod";
-
 import { createFileRoute } from "@tanstack/react-router";
 
 import { LayerDetailPage } from "pages/LayerDetailPage";
+import { z } from "zod";
 
 export const Route = createFileRoute("/_layout/layers/$name")({
   component: RouteComponent,

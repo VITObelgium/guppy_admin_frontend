@@ -1,17 +1,31 @@
-import { forwardRef } from "react";
-import { Button, type ButtonProps } from "@mui/material";
-import { createLink, type LinkComponent } from "@tanstack/react-router";
+import type { ComponentPropsWithRef } from "react";
 
-interface Props extends ButtonProps<"a"> {}
+import { createLink } from "@tanstack/react-router";
 
-const CreatedForwardRef = forwardRef<HTMLAnchorElement, Props>((props, ref) => (
-  <Button ref={ref} component="a" {...props} />
-));
+import { Button } from "@/components/ui/button";
 
-const CreatedButtonLinkComponent = createLink(CreatedForwardRef);
+interface Props
+  extends ComponentPropsWithRef<"a">,
+    Pick<
+      ComponentPropsWithRef<typeof Button>,
+      "disabled" | "size" | "variant"
+    > {}
 
-export const RouterLinkButton: LinkComponent<typeof CreatedForwardRef> = (
-  props
-) => {
-  return <CreatedButtonLinkComponent preload={"intent"} {...props} />;
-};
+function ButtonLink(props: Props) {
+  const { children, className, disabled, size, variant, ...anchorProps } =
+    props;
+  return (
+    <Button
+      render={<a {...anchorProps} />}
+      nativeButton={false}
+      className={className}
+      disabled={disabled}
+      size={size}
+      variant={variant}
+    >
+      {children}
+    </Button>
+  );
+}
+
+export const RouterLinkButton = createLink(ButtonLink);

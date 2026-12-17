@@ -1,40 +1,44 @@
 import { Suspense } from "react";
-import { CircularProgress, Fab, styled } from "@mui/material";
-import { ErrorBoundary } from "react-error-boundary";
-
 import { useTranslation } from "react-i18next";
 
-import { useSelectedLayers } from "hooks/layerHooks";
-
-import { PageBase } from "layout/PageBase";
-import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 import { LayersControl } from "components/map/controls/LayersControl";
 import { MapControlBase } from "components/map/controls/MapControlBase";
 import { MapContent } from "components/map/MapContent";
 import { SelectedLayer } from "components/map/SelectedLayer";
+import { useSelectedLayers } from "hooks/layerHooks";
+import { ErrorBoundary } from "react-error-boundary";
+
+import { Spinner } from "@/components/ui/spinner";
+
+import { MapLoadError } from "../components/map/MapLoadError";
 
 export function MapsPage() {
   const { t } = useTranslation();
 
   return (
-    <Styles>
+    <main className="relative grid min-h-0 flex-1 grid-cols-1 grid-rows-1 overflow-hidden bg-background">
       <MapContent>
         <ErrorBoundary
           fallbackRender={(errorProps) => (
-            <LabeledRetryErrorFallback
-              {...errorProps}
-              label={t("error.unableToLoadData", {
-                defaultValue: "Unable to load data",
-              })}
-            />
+            <MapControlBase position="top-right">
+              <MapLoadError
+                {...errorProps}
+                label={t("error.unableToLoadData", {
+                  defaultValue: "Unable to load data",
+                })}
+              />
+            </MapControlBase>
           )}
         >
           <Suspense
             fallback={
               <MapControlBase position="top-right">
-                <Fab size="small">
-                  <CircularProgress size={20} />
-                </Fab>
+                <div className="grid size-10 place-items-center rounded-full border bg-background text-foreground shadow-sm">
+                  <Spinner
+                    className="size-5 fill-none"
+                    aria-label={t("label.loading")}
+                  />
+                </div>
               </MapControlBase>
             }
           >
@@ -42,7 +46,7 @@ export function MapsPage() {
           </Suspense>
         </ErrorBoundary>
       </MapContent>
-    </Styles>
+    </main>
   );
 }
 
@@ -58,12 +62,3 @@ function DataLoader() {
     </>
   );
 }
-
-const Styles = styled(PageBase)`
-  & > .header {
-    display: flex;
-    gap: ${({ theme }) => theme.spacing(1)};
-    align-items: center;
-    justify-content: space-between;
-  }
-`;

@@ -1,344 +1,229 @@
-import {
-  Suspense,
-  useState,
-  type Dispatch,
-  type HTMLAttributes,
-  type SetStateAction,
-} from "react";
-import { Search, VisibilityOffOutlined } from "@mui/icons-material";
-import {
-  Button,
-  IconButton,
-  InputAdornment,
-  List,
-  ListItem,
-  ListItemButton,
-  ListItemText,
-  Paper,
-  Skeleton,
-  styled,
-  TextField,
-} from "@mui/material";
-import { useDebounce } from "@uidotdev/usehooks";
-import { AnimatePresence, motion } from "motion/react";
-import { ErrorBoundary } from "react-error-boundary";
-import { useHotkeys } from "react-hotkeys-hook";
-
+import { Suspense, useId, useRef, useState } from "react";
+import { Eye, EyeOff, Layers, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
+
 import { useNavigate, useSearch } from "@tanstack/react-router";
 
+import { useDebounce } from "@uidotdev/usehooks";
 import { useLayers } from "hooks/layerHooks";
-
+import { ErrorBoundary } from "react-error-boundary";
+import { useHotkeys } from "react-hotkeys-hook";
 import { cycleIndex } from "utils/ArrayUtils";
-import { LabeledRetryErrorFallback } from "components/boundary/LabeledRetryErrorFallback";
 
-interface Props extends HTMLAttributes<HTMLDivElement> {
-  open: boolean;
-  setOpen: (open: boolean) => void;
-  query: string;
-  setQuery: (query: string) => void;
-}
-const MotionListItem = motion.create(ListItem);
-const modalVariants = {
-  hidden: {
-    opacity: 0,
-    scale: 0.85,
-    blur: 6,
-    y: -10,
-  },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    blur: 0,
-    y: 0,
-  },
-};
+import { MapLoadError } from "@/components/map/MapLoadError";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 
-export function LayerSearchModal(props: Props) {
-  const { setOpen, query, setQuery } = props;
+export function LayerSearchModal() {
   const { t } = useTranslation();
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inputId = useId();
+  const resultsId = useId();
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const debouncedQuery = useDebounce(query, 300);
+  const searchLabel = t("label.whatAreYouLookingFor", {
+    defaultValue: "What are you looking for?",
+  });
 
-  const deboundedQeuery = useDebounce(query, 300);
-  useHotkeys(
-    ["ctrl + k", "meta + k", "Escape"],
-    (e) => {
-      e.preventDefault();
-      onClose();
-    },
-    { enableOnFormTags: ["INPUT"] }
-  );
-
-  function onClose() {
-    setOpen(false);
-    setQuery("");
+  function onOpenChange(nextOpen: boolean) {
+    setOpen(nextOpen);
+    if (!nextOpen) setQuery("");
   }
 
-  return (
-    <>
-      <motion.div
-        className="backdrop-blur fixed inset-0 z-[1300] bg-black/20"
-        onClick={onClose}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{
-          ease: "easeOut",
-          duration: 0.07,
-        }}
-      />
-      <Styles
-        component={motion.div}
-        className="popover-container"
-        variants={modalVariants}
-        initial="hidden"
-        animate="visible"
-        exit="hidden"
-        square={false}
-        elevation={4}
-        transition={{
-          ease: "easeOut",
-          duration: 0.07,
-        }}
-      >
-        <TextField
-          size="medium"
-          value={query}
-          fullWidth
-          autoFocus
-          placeholder={t("label.whatAreYouLookingFor", {
-            defaultValue: "What are you looking for?",
-          })}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            setSelectedIndex(0);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.stopPropagation();
-              onClose();
-            }
-          }}
-          slotProps={{
-            input: {
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Search />
-                </InputAdornment>
-              ),
-              endAdornment: (
-                <InputAdornment position="end">
-                  <Button
-                    size="small"
-                    variant="text"
-                    component="kbd"
-                    className="kbc-button kbc-button-dark"
-                    onClick={onClose}
-                  >
-                    <span>Esc</span>
-                  </Button>
-                </InputAdornment>
-              ),
-            },
-          }}
-        />
+  useHotkeys(
+    ["ctrl + k", "meta + k"],
+    (event) => {
+      event.preventDefault();
+      onOpenChange(!open);
+    },
+    { enableOnFormTags: open },
+    [open]
+  );
 
-        <ErrorBoundary
-          fallbackRender={(errorProps) => (
-            <LabeledRetryErrorFallback
-              {...errorProps}
-              label={t("error.unableToFindLayers", {
-                defaultValue: "Could not find any layers",
-              })}
-            />
-          )}
-        >
-          <Suspense
-            fallback={
-              <List
-                dense
-                disablePadding
-                sx={{ overflowY: "auto", maxHeight: "75dvh" }}
-              >
-                <ListItem>
-                  <Skeleton width="100%" height="40px" />
-                </ListItem>
-                <ListItem>
-                  <Skeleton width="100%" height="40px" />
-                </ListItem>
-                <ListItem>
-                  <Skeleton width="100%" height="40px" />
-                </ListItem>
-                <ListItem>
-                  <Skeleton width="100%" height="40px" />
-                </ListItem>
-              </List>
-            }
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogTrigger
+        render={
+          <Button
+            type="button"
+            size="icon"
+            className="size-10 rounded-full shadow-md hover:brightness-90"
+          />
+        }
+        aria-label={t("label.layers")}
+        aria-keyshortcuts="Control+K Meta+K"
+      >
+        <Layers aria-hidden="true" className="fill-none" />
+      </DialogTrigger>
+      <DialogContent
+        className="top-[min(10dvw,20dvh)] grid max-h-[60dvh] translate-y-0 grid-rows-[auto_minmax(0,1fr)] gap-0 overflow-hidden p-0 sm:max-w-2xl"
+        initialFocus={inputRef}
+        showCloseButton={false}
+        aria-describedby={undefined}
+      >
+        <DialogTitle className="sr-only">{t("label.layers")}</DialogTitle>
+        <div className="flex items-center gap-2 border-b px-3 py-2">
+          <Search
+            aria-hidden="true"
+            className="size-4 shrink-0 fill-none text-muted-foreground"
+          />
+          <Input
+            id={inputId}
+            ref={inputRef}
+            className="min-w-0 flex-1"
+            aria-label={searchLabel}
+            aria-controls={resultsId}
+            placeholder={searchLabel}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+          />
+          <DialogClose
+            render={<Button type="button" variant="outline" size="sm" />}
+            aria-label={t("label.close", { defaultValue: "Close" })}
           >
-            <DataLoader
-              query={deboundedQeuery}
-              setSelectedIndex={setSelectedIndex}
-              selectedIndex={selectedIndex}
-            />
-          </Suspense>
-        </ErrorBoundary>
-      </Styles>
-    </>
+            Esc
+          </DialogClose>
+        </div>
+        <div id={resultsId} className="overflow-y-auto overscroll-contain">
+          <ErrorBoundary
+            resetKeys={[debouncedQuery]}
+            fallbackRender={(errorProps) => (
+              <MapLoadError
+                {...errorProps}
+                label={t("error.unableToFindLayers", {
+                  defaultValue: "Could not find any layers",
+                })}
+              />
+            )}
+          >
+            <Suspense
+              fallback={
+                <Spinner
+                  className="m-4 size-5 fill-none"
+                  aria-label={t("label.loading")}
+                />
+              }
+            >
+              {open && (
+                <DataLoader
+                  key={debouncedQuery}
+                  query={debouncedQuery}
+                  inputId={inputId}
+                />
+              )}
+            </Suspense>
+          </ErrorBoundary>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 
-interface DataLoaderProps extends Pick<Props, "query"> {
-  setSelectedIndex: Dispatch<SetStateAction<number>>;
-  selectedIndex: number;
+interface Props {
+  query: string;
+  inputId: string;
 }
 
-function DataLoader(props: DataLoaderProps) {
-  const { query, setSelectedIndex, selectedIndex } = props;
+function DataLoader(props: Props) {
+  const { query, inputId } = props;
   const { t } = useTranslation();
   const { sl } = useSearch({ from: "/_layout/maps/" });
   const navigate = useNavigate();
-  const { data: layers } = useLayers({
-    filter: query,
-    offset: 0,
-    limit: 15,
-  });
+  const { data: layers } = useLayers({ filter: query, offset: 0, limit: 15 });
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  function onToggleLayer(id: number) {
+    navigate({
+      to: ".",
+      search: (prev) => {
+        const selected = prev.sl || [];
+        return {
+          ...prev,
+          sl: selected.includes(id)
+            ? selected.filter((layerId) => layerId !== id)
+            : [...selected, id],
+        };
+      },
+    });
+  }
 
   useHotkeys(
-    ["ArrowDown", "ArrowUp"],
-    (e) => {
-      e.preventDefault();
-      setSelectedIndex((prev) =>
-        cycleIndex(
-          layers.data.length,
-          prev,
-          e.key === "ArrowDown" ? "down" : "up"
-        )
-      );
-    },
-    { enableOnFormTags: ["INPUT"] }
-  );
-
-  useHotkeys(
-    "Enter",
-    (e) => {
-      e.preventDefault();
-      if (selectedIndex >= 0) {
-        const l = layers.data[selectedIndex];
-        navigate({
-          to: ".",
-          search: (prev) => ({
-            ...prev,
-            sl: (prev.sl || []).includes(l.id)
-              ? [...(prev.sl || []).filter((id) => id !== l.id)]
-              : [...(prev.sl || []), l.id],
-          }),
-        });
+    ["ArrowDown", "ArrowUp", "Enter"],
+    (event) => {
+      if (
+        !(event.target instanceof HTMLInputElement) ||
+        event.target.id !== inputId
+      )
+        return;
+      if (event.isComposing || !layers.data.length) return;
+      event.preventDefault();
+      if (event.key === "Enter") {
+        const layer = layers.data[selectedIndex];
+        if (layer) onToggleLayer(layer.id);
+      } else {
+        setSelectedIndex((index) =>
+          cycleIndex(
+            layers.data.length,
+            index,
+            event.key === "ArrowDown" ? "down" : "up"
+          )
+        );
       }
     },
-    { enableOnFormTags: ["INPUT"] }
+    { enableOnFormTags: ["INPUT"] },
+    [inputId, layers.data, selectedIndex, onToggleLayer]
   );
+
+  if (!layers.data.length) {
+    return (
+      <p className="px-4 py-6 text-sm text-muted-foreground" role="status">
+        {t("error.unableToFindLayers", {
+          defaultValue: "Could not find any layers",
+        })}
+      </p>
+    );
+  }
 
   return (
-    <List dense disablePadding>
-      <AnimatePresence>
-        {(layers.data || []).length === 0 && (
-          <ListItem>
-            <ListItemText
-              primary={t("error.unableToFindLayers", {
-                defaultValue: "Could not find any layers",
-              })}
-            />
-          </ListItem>
-        )}
-        {(layers.data || []).map((l, index) => (
-          <MotionListItem
-            className={selectedIndex === index ? "Mui-selected" : ""}
-            key={l.id}
-            layout
-            secondaryAction={
-              sl.includes(l.id) && (
-                <IconButton
-                  size="small"
-                  edge="end"
-                  onClick={() =>
-                    navigate({
-                      to: ".",
-                      search: (prev) => ({
-                        ...prev,
-                        sl: (prev.sl || []).includes(l.id)
-                          ? [...(prev.sl || []).filter((id) => id !== l.id)]
-                          : [...(prev.sl || []), l.id],
-                      }),
-                    })
-                  }
-                >
-                  <VisibilityOffOutlined fontSize="small" />
-                </IconButton>
-              )
-            }
-          >
-            <ListItemButton
-              ref={(ref) => {
-                if (selectedIndex === index)
-                  ref?.scrollIntoView({
-                    block: "nearest",
-                  });
+    <ul className="space-y-0.5 p-2" aria-label={t("label.layers")}>
+      {layers.data.map((layer, index) => {
+        const selected = sl.includes(layer.id);
+        return (
+          <li key={layer.id}>
+            <Button
+              ref={(button) => {
+                if (index === selectedIndex)
+                  button?.scrollIntoView({ block: "nearest" });
               }}
-              onClick={() =>
-                navigate({
-                  to: ".",
-                  search: (prev) => ({
-                    ...prev,
-                    sl: (prev.sl || []).includes(l.id)
-                      ? [...(prev.sl || []).filter((id) => id !== l.id)]
-                      : [...(prev.sl || []), l.id],
-                  }),
-                })
-              }
+              type="button"
+              variant="ghost"
+              data-highlighted={index === selectedIndex || undefined}
+              aria-pressed={selected}
+              className="h-auto w-full justify-between px-3 py-2 text-left data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+              onClick={() => onToggleLayer(layer.id)}
             >
-              <ListItemText primary={l.effectiveLabel} />
-            </ListItemButton>
-          </MotionListItem>
-        ))}
-      </AnimatePresence>
-    </List>
+              <span className="truncate">{layer.effectiveLabel}</span>
+              {selected ? (
+                <Eye aria-hidden="true" className="fill-none" />
+              ) : (
+                <EyeOff
+                  aria-hidden="true"
+                  className="fill-none text-muted-foreground"
+                />
+              )}
+            </Button>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
-
-const Styles = styled(Paper)`
-  border-radius: ${({ theme }) => theme.spacing(1.5)};
-
-  &.popover-container {
-    position: fixed;
-    top: 10dvw;
-    left: 20dvw;
-    right: 20dvw;
-    max-height: 60dvh;
-    display: grid;
-    grid-template-rows: auto 1fr;
-    grid-template-columns: 1fr;
-    z-index: ${({ theme }) => theme.zIndex.modal + 1};
-
-    & > .MuiList-root {
-      overflow-y: auto;
-    }
-    .MuiListItem-root.Mui-selected {
-      background-color: ${({ theme }) => theme.palette.primary.light};
-    }
-  }
-
-  .MuiTextField-root {
-    margin-bottom: ${({ theme }) => theme.spacing(1)};
-    .MuiInputBase-root {
-      padding: ${({ theme }) => theme.spacing(0.5, 4)};
-      fieldset {
-        border: none;
-        border-radius: 0;
-        border-bottom: 1px solid ${({ theme }) => theme.palette.primary.light};
-      }
-      &.Mui-focused fieldset {
-        border-bottom: 1px solid ${({ theme }) => theme.palette.primary.light};
-      }
-    }
-  }
-` as typeof Paper;

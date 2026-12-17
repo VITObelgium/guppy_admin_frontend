@@ -10,28 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LayoutRouteRouteImport } from './routes/_layout/route'
-import { Route as LayoutMapsIndexRouteImport } from './routes/_layout/maps/index'
 import { Route as LayoutLayersIndexRouteImport } from './routes/_layout/layers/index'
-import { Route as LayoutLayersNewRouteImport } from './routes/_layout/layers/new'
 import { Route as LayoutLayersNameRouteImport } from './routes/_layout/layers/$name'
+import { Route as LayoutLayersNewRouteImport } from './routes/_layout/layers/new'
+import { Route as LayoutMapsIndexRouteImport } from './routes/_layout/maps/index'
 
 const LayoutRouteRoute = LayoutRouteRouteImport.update({
   id: '/_layout',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LayoutMapsIndexRoute = LayoutMapsIndexRouteImport.update({
-  id: '/maps/',
-  path: '/maps/',
-  getParentRoute: () => LayoutRouteRoute,
-} as any)
 const LayoutLayersIndexRoute = LayoutLayersIndexRouteImport.update({
   id: '/layers/',
   path: '/layers/',
-  getParentRoute: () => LayoutRouteRoute,
-} as any)
-const LayoutLayersNewRoute = LayoutLayersNewRouteImport.update({
-  id: '/layers/new',
-  path: '/layers/new',
   getParentRoute: () => LayoutRouteRoute,
 } as any)
 const LayoutLayersNameRoute = LayoutLayersNameRouteImport.update({
@@ -39,14 +29,26 @@ const LayoutLayersNameRoute = LayoutLayersNameRouteImport.update({
   path: '/layers/$name',
   getParentRoute: () => LayoutRouteRoute,
 } as any)
+const LayoutLayersNewRoute = LayoutLayersNewRouteImport.update({
+  id: '/layers/new',
+  path: '/layers/new',
+  getParentRoute: () => LayoutRouteRoute,
+} as any)
+const LayoutMapsIndexRoute = LayoutMapsIndexRouteImport.update({
+  id: '/maps/',
+  path: '/maps/',
+  getParentRoute: () => LayoutRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
+  '/': typeof LayoutRouteRouteWithChildren
   '/layers/$name': typeof LayoutLayersNameRoute
   '/layers/new': typeof LayoutLayersNewRoute
-  '/layers': typeof LayoutLayersIndexRoute
-  '/maps': typeof LayoutMapsIndexRoute
+  '/layers/': typeof LayoutLayersIndexRoute
+  '/maps/': typeof LayoutMapsIndexRoute
 }
 export interface FileRoutesByTo {
+  '/': typeof LayoutRouteRouteWithChildren
   '/layers/$name': typeof LayoutLayersNameRoute
   '/layers/new': typeof LayoutLayersNewRoute
   '/layers': typeof LayoutLayersIndexRoute
@@ -62,9 +64,9 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/layers/$name' | '/layers/new' | '/layers' | '/maps'
+  fullPaths: '/' | '/layers/$name' | '/layers/new' | '/layers/' | '/maps/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/layers/$name' | '/layers/new' | '/layers' | '/maps'
+  to: '/' | '/layers/$name' | '/layers/new' | '/layers' | '/maps'
   id:
     | '__root__'
     | '/_layout'
@@ -83,22 +85,22 @@ declare module '@tanstack/react-router' {
     '/_layout': {
       id: '/_layout'
       path: ''
-      fullPath: ''
+      fullPath: '/'
       preLoaderRoute: typeof LayoutRouteRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_layout/maps/': {
-      id: '/_layout/maps/'
-      path: '/maps'
-      fullPath: '/maps'
-      preLoaderRoute: typeof LayoutMapsIndexRouteImport
-      parentRoute: typeof LayoutRouteRoute
     }
     '/_layout/layers/': {
       id: '/_layout/layers/'
       path: '/layers'
-      fullPath: '/layers'
+      fullPath: '/layers/'
       preLoaderRoute: typeof LayoutLayersIndexRouteImport
+      parentRoute: typeof LayoutRouteRoute
+    }
+    '/_layout/layers/$name': {
+      id: '/_layout/layers/$name'
+      path: '/layers/$name'
+      fullPath: '/layers/$name'
+      preLoaderRoute: typeof LayoutLayersNameRouteImport
       parentRoute: typeof LayoutRouteRoute
     }
     '/_layout/layers/new': {
@@ -108,11 +110,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutLayersNewRouteImport
       parentRoute: typeof LayoutRouteRoute
     }
-    '/_layout/layers/$name': {
-      id: '/_layout/layers/$name'
-      path: '/layers/$name'
-      fullPath: '/layers/$name'
-      preLoaderRoute: typeof LayoutLayersNameRouteImport
+    '/_layout/maps/': {
+      id: '/_layout/maps/'
+      path: '/maps'
+      fullPath: '/maps/'
+      preLoaderRoute: typeof LayoutMapsIndexRouteImport
       parentRoute: typeof LayoutRouteRoute
     }
   }

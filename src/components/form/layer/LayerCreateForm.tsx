@@ -1,16 +1,15 @@
-import { useState, type DragEvent } from "react";
-import { Button, styled, Typography } from "@mui/material";
-import { useStore } from "@tanstack/react-form";
-import { JsonEditor } from "json-edit-react";
-
+import { type DragEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useUploadLayerForm } from "hooks/layerHooks";
-
-import type { FormOnSubmit, FormOnSubmitInvalid } from "types/form";
-import type { UploadLayer } from "types/layers";
+import { useStore } from "@tanstack/react-form";
 import assetsIcon from "assets/assets.svg";
 import { RouterLinkButton } from "components/router/RouterLinkButton";
+import { useUploadLayerForm } from "hooks/layerHooks";
+import { JsonEditor } from "json-edit-react";
+import type { FormOnSubmit } from "types/form";
+import type { UploadLayer } from "types/layers";
+
+import { Button } from "@/components/ui/button";
 
 interface Props {
   title: string;
@@ -24,76 +23,70 @@ interface Props {
 export function LayerCreateForm(props: Props) {
   const { title, submitText, item: layer, onSubmit } = props;
   const { t } = useTranslation();
-  const [dragState, setDragState] = useState<"none" | "over" | "over accept">(
-    "none"
+  const [isDragging, setIsDragging] = useState(false);
+  const { AppField, handleSubmit, store, setFieldValue } = useUploadLayerForm(
+    onSubmit,
+    layer
   );
-  const formApi = useUploadLayerForm(onSubmit, layer, onInvalid);
-  const { AppField, handleSubmit, store } = formApi;
-  const { isFormValid } = useStore(store);
+  const isFormValid = useStore(store, (state) => state.isFormValid);
 
-  function onInvalid({
-    formApi,
-  }: Parameters<FormOnSubmitInvalid<UploadLayer>>[0]) {
-    const { errors } = formApi.state;
-    if (errors.length < 0) return handleSubmit();
-    return errors;
-  }
-
-  function onDragOver(event: DragEvent<HTMLFormElement | HTMLDivElement>) {
+  function onDragOver(event: DragEvent<HTMLFormElement>) {
+    if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
-    setDragState("over");
+    setIsDragging(true);
   }
 
-  function onDragExit(event: DragEvent<HTMLFormElement | HTMLDivElement>) {
-    event.preventDefault();
-    setDragState("none");
+  function onDragLeave(event: DragEvent<HTMLFormElement>) {
+    if (
+      event.relatedTarget instanceof Node &&
+      event.currentTarget.contains(event.relatedTarget)
+    )
+      return;
+    setIsDragging(false);
   }
 
-  function onDrop(event: DragEvent<HTMLDivElement>) {
-    setDragState("none");
-    return event;
+  function onDrop(event: DragEvent<HTMLFormElement>) {
+    if (!event.dataTransfer.files.length) return;
+    if (!event.defaultPrevented) {
+      event.preventDefault();
+      setFieldValue("file", event.dataTransfer.files[0]);
+    }
+    setIsDragging(false);
   }
 
   return (
-    <Styles
-      onSubmit={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (isFormValid) handleSubmit();
-        onInvalid({ formApi, value: formApi.state.values, meta: undefined });
+    <form
+      className="relative grid auto-rows-min grid-cols-3 gap-4 p-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (isFormValid) void handleSubmit();
       }}
       onDragOver={onDragOver}
-      className={`drag-${dragState}`}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
     >
-      <Typography variant="h5" className="span-all title">
-        <span>{title}</span>
-        <RouterLinkButton to=".." color="secondary">
-          {t("label.cancel", {
-            defaultValue: "Cancel",
-          })}
+      <header className="col-span-full flex flex-wrap items-center gap-2">
+        <h1 className="me-auto text-xl font-semibold">{title}</h1>
+        <RouterLinkButton to="..">
+          {t("label.cancel", { defaultValue: "Cancel" })}
         </RouterLinkButton>
-        <Button variant="contained" type="submit" color="secondary">
-          {submitText}
-        </Button>
-      </Typography>
+        <Button type="submit">{submitText}</Button>
+      </header>
       <AppField name="layerName">
         {({ TextField }) => (
           <TextField
             name="layerName"
-            className="span-2"
-            label={t("label.key", {
-              defaultValue: "Layer identification",
-            })}
+            className="col-span-2"
+            label={t("label.key", { defaultValue: "Layer identification" })}
           />
         )}
       </AppField>
       <AppField name="layerLabel">
         {({ TextField }) => (
           <TextField
-            name="label"
-            label={t("label.name", {
-              defaultValue: "Name",
-            })}
+            name="layerLabel"
+            label={t("label.name", { defaultValue: "Name" })}
           />
         )}
       </AppField>
@@ -101,88 +94,33 @@ export function LayerCreateForm(props: Props) {
         {({ SimpleFileUpload }) => (
           <SimpleFileUpload
             name="file"
-            label={t("label.file", {
-              defaultValue: "File",
-            })}
-            onDrop={onDrop}
-            onDragOver={onDragOver}
-            onDragExit={onDragExit}
-            onDragLeave={onDragExit}
-            className="span-all"
-            slotProps={{
-              inputLabel: { shrink: true },
-              htmlInput: { accept: "application/vnd.sqlite3" },
-            }}
+            label={t("label.file", { defaultValue: "File" })}
+            className="col-span-full"
+            accept="application/vnd.sqlite3"
           />
         )}
       </AppField>
       <AppField name="metadata">
         {({ setValue, state }) => (
-          <div className="span-all">
-            <Typography>
-              {t("label.metadata", {
-                defaultValue: "Metadata",
-              })}
-            </Typography>
+          <section className="col-span-full">
+            <h2 className="mb-2 text-sm font-medium">
+              {t("label.metadata", { defaultValue: "Metadata" })}
+            </h2>
             <JsonEditor
-              className="span-all"
               data={state.value}
-              setData={(updated) => {
-                setValue(updated as { [key: string]: string });
-              }}
+              setData={(updated) =>
+                setValue(updated as { [key: string]: string })
+              }
             />
-          </div>
+          </section>
         )}
       </AppField>
-    </Styles>
+      {isDragging && (
+        <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-background/70 p-4 text-center text-lg font-bold text-primary backdrop-blur-sm">
+          <img src={assetsIcon} alt="" className="size-16" />
+          Drop een GeoPackage of Tiff om te uploaden
+        </div>
+      )}
+    </form>
   );
 }
-
-const Styles = styled("form")`
-  & > .file-input {
-    &:before {
-      transition: background 220ms ease-out;
-    }
-    &:after {
-      opacity: 0.3;
-      transform: scale(0.65);
-      transition:
-        opacity 220ms ease-out,
-        transform 220ms ease-out;
-    }
-  }
-  &.drag-over > .file-input {
-    position: unset;
-    z-index: ${({ theme }) => theme.zIndex.modal};
-    &:before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: ${({ theme }) => theme.zIndex.modal + 2};
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(4px) saturate(150%);
-      background-clip: padding-box;
-      isolation: isolate;
-    }
-    &:after {
-      content: "Drop een GeoPackage of Tiff om te uploaden";
-      position: absolute;
-      inset: 0;
-      z-index: ${({ theme }) => theme.zIndex.modal + 3};
-      background: url("${assetsIcon}") no-repeat center;
-      background-size: 64px 64px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      padding-top: 84px;
-      font-weight: 700;
-      transform: scale(1);
-      font-size: 1.1rem;
-      color: ${({ theme }) => theme.palette.primary.main};
-      pointer-events: none;
-      opacity: 1;
-      isolation: isolate;
-    }
-  }
-`;

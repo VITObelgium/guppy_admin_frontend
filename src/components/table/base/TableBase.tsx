@@ -1,38 +1,33 @@
 import {
-  FC,
+  type ComponentProps,
+  type ComponentType,
   Fragment,
-  useCallback,
-  useState,
-  type ChangeEvent,
-  type MouseEvent,
   type ReactNode,
+  useState,
 } from "react";
-import { KeyboardArrowDown } from "@mui/icons-material";
+import { ChevronDown } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+import { get } from "lodash-es";
+import type { ObjectWithUniqueId, PagedResult } from "types/table";
+
+import { Button } from "@/components/ui/button";
 import {
-  Collapse,
-  IconButton,
-  styled,
   Table,
   TableBody,
   TableCell,
   TableFooter,
-  TablePagination,
   TableRow,
-  type TablePaginationProps,
-  type TableProps,
-} from "@mui/material";
-import { get } from "lodash-es";
+} from "@/components/ui/table";
 
-import { useTranslation } from "react-i18next";
-
-import type { ObjectWithUniqueId, PagedResult } from "types/table";
+import { CustomPagination } from "../CustomPagination";
 import {
-  SortableTableHeader,
   type SortableColumn,
-} from "components/table/base/SortableTableHeader";
+  SortableTableHeader,
+} from "./SortableTableHeader";
 
 interface Props<T extends ObjectWithUniqueId>
-  extends Omit<TableProps, "onDoubleClick" | "onSelect"> {
+  extends Omit<ComponentProps<typeof Table>, "onDoubleClick" | "onSelect"> {
   limit: number;
   offset: number;
   selected?: number | string;
@@ -42,267 +37,147 @@ interface Props<T extends ObjectWithUniqueId>
   columns: SortableColumn<T>[];
   validLimits?: number[];
   stickyFooter?: true;
-  CollapsibleRow?: FC<{ item: T }>;
-  onDoubleClick?: (d: T) => void | Promise<void>;
+  CollapsibleRow?: ComponentType<{ item: T }>;
+  onDoubleClick?: (item: T) => void | Promise<void>;
   onSelect?: (id: string | number, projectCode?: string) => void;
   onSort?: (sortedColumns: SortableColumn<T>[]) => void;
-  onUpdate: (page: number, limit: number) => void;
-  PaginationProps?: Partial<TablePaginationProps>;
-  CustomPagination?: FC<
-    TablePaginationProps & {
-      totalCount: number;
-      limit: number;
-      offset: number;
-      onUpdate: (offset: number, limit: number) => void;
-    }
-  >;
+  onUpdate: (offset: number, limit: number) => void;
 }
 
 export function TableBase<T extends ObjectWithUniqueId>(props: Props<T>) {
-  const { t } = useTranslation();
-  const { onUpdate, offset, limit, validLimits = [10, 25, 50, 100] } = props;
-  const onDefaultPageChange = (_: unknown, page: number) =>
-    onUpdate(page, limit);
-  const onDefaultRowsPerPageChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const { value } = event.target;
-    const newLimit = closest(parseInt(value, 10));
-    onUpdate(0, newLimit);
-  };
-
   const {
     data,
-    noDataLabel = t("label.noResultsFound", {
-      defaultValue: "No results found",
-    }),
-    selected,
     columns,
-    onSelect = () => {},
-    disablePagination = false,
-    onSort: onParentSort,
-    onDoubleClick: onParentDoubleClick,
+    limit,
+    offset,
+    validLimits = [10, 25, 50, 100],
+    noDataLabel,
+    selected,
+    onSelect,
+    disablePagination,
+    onSort,
+    onDoubleClick,
+    onUpdate,
     CollapsibleRow,
-    PaginationProps = {
-      rowsPerPageOptions: [10, 25, 50, 100],
-      onPageChange: onDefaultPageChange,
-      onRowsPerPageChange: onDefaultRowsPerPageChange,
-      labelRowsPerPage: t("label.rowsPerPage", {
-        defaultValue: "Rows per page",
-      }),
-      color: "#292727",
-    },
-    CustomPagination,
-    className = "",
-    stickyFooter = false,
-    onUpdate: _doNotPropToTableContainer,
+    stickyFooter,
     ...tableProps
   } = props;
+  const { t } = useTranslation();
   const [open, setOpen] = useState(-1);
-  const columnsLength = columns.length + (CollapsibleRow !== undefined ? 1 : 0);
+  const columnsLength = columns.length + (CollapsibleRow ? 1 : 0);
+  const emptyLabel =
+    noDataLabel === undefined
+      ? t("label.noResultsFound", { defaultValue: "No results found" })
+      : noDataLabel;
 
-  const closest = useCallback(
-    (goal: number, counts: number[] = validLimits) =>
-      counts.reduce(function (prev, curr) {
-        return Math.abs(curr - goal) < Math.abs(prev - goal) ? curr : prev;
-      }),
-    [validLimits]
-  );
-
-  function onDoubleClick(d: T) {
-    return (e: MouseEvent<HTMLTableCellElement>) => {
-      if (onParentDoubleClick !== undefined) {
-        onParentDoubleClick(d);
-      }
-      return e;
-    };
-  }
-
-  function onSort(sortedColumns: SortableColumn<T>[]) {
-    if (onParentSort !== undefined) {
-      onParentSort(sortedColumns);
-    }
-  }
-
-  function renderBase(item: T[keyof T]): ReactNode {
-    if (item && typeof item === "string") return item;
-    if (item && typeof item === "number") return item;
-    if (item && typeof item === "object") return JSON.stringify(item);
+  function renderBase(value: unknown): ReactNode {
+    if (typeof value === "string" || typeof value === "number") return value;
+    if (value && typeof value === "object") return JSON.stringify(value);
     return null;
   }
 
-  function getUniqueId(d: ObjectWithUniqueId): number | string {
-    return get(d, "unique_id") || get(d, "id") || get(d, "key") || "";
+  function getUniqueId(item: T): number | string {
+    return get(item, "unique_id") ?? item.id ?? get(item, "key") ?? "";
   }
 
   return (
-    <Styles
-      size="small"
-      stickyHeader
-      className={`${className} ${open > -1 ? "open" : "closed"} ${stickyFooter ? "sticky-footer" : "normal-footer"}`}
-      {...tableProps}
-    >
-      <SortableTableHeader<T>
-        sortKEY=""
+    <Table {...tableProps}>
+      <SortableTableHeader
         columns={columns}
         collapsibleRow={CollapsibleRow !== undefined}
         onSort={onSort}
       />
       <TableBody>
-        {noDataLabel && data.data.length === 0 && (
+        {data.data.length === 0 && emptyLabel && (
           <TableRow>
-            <TableCell colSpan={columnsLength}>{noDataLabel}</TableCell>
+            <TableCell colSpan={columnsLength}>{emptyLabel}</TableCell>
           </TableRow>
         )}
-        {data.data.map((p, i) => (
-          <Fragment key={getUniqueId(p) || i}>
-            <TableRow
-              selected={(getUniqueId(p) || i).toString() === selected}
-              hover
-            >
-              {CollapsibleRow !== undefined && (
-                <TableCell style={i !== open ? {} : { borderBottom: 0 }}>
-                  <IconButton
-                    aria-label={`${open === i ? "collapse" : "expand"} row`}
-                    size="small"
-                    onClick={() => setOpen(open !== i ? i : -1)}
-                  >
-                    <KeyboardArrowDown />
-                  </IconButton>
-                </TableCell>
-              )}
-              {columns.map((c) => {
-                const { getClassNames = () => "" } = c;
-                if (c.property !== "actions" && c.render === undefined)
-                  return (
-                    <TableCell
-                      key={`${getUniqueId(p)}-${c.property.toString()}`}
-                      onClick={() => onSelect(getUniqueId(p))}
-                      className={getClassNames(p, c)}
-                      onDoubleClick={onDoubleClick(p)}
-                      style={i !== open ? {} : { borderBottom: 0 }}
+        {data.data.map((item, index) => {
+          const id = getUniqueId(item);
+          const expanded = open === index;
+          return (
+            <Fragment key={id === "" ? index : id}>
+              <TableRow
+                data-state={
+                  selected !== undefined &&
+                  String(selected) === String(id === "" ? index : id)
+                    ? "selected"
+                    : undefined
+                }
+                className={expanded ? "border-b-0" : undefined}
+              >
+                {CollapsibleRow && (
+                  <TableCell>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={expanded ? "collapse row" : "expand row"}
+                      aria-expanded={expanded}
+                      onClick={() => setOpen(expanded ? -1 : index)}
                     >
-                      {renderBase(get(p, c.property))}
-                    </TableCell>
-                  );
-                if (c.property !== "actions" && c.render !== undefined)
-                  return (
-                    <TableCell
-                      key={`${getUniqueId(p)}-${c.property.toString()}`}
-                      onClick={() => onSelect(getUniqueId(p))}
-                      className={getClassNames(p, c)}
-                      onDoubleClick={onDoubleClick(p)}
-                      style={i !== open ? {} : { borderBottom: 0 }}
-                    >
-                      {c.render(p, i)}
-                    </TableCell>
-                  );
-                if (c.property === "actions" && c.render !== undefined)
-                  return (
-                    <TableCell
-                      align="right"
-                      className="actions"
-                      key={`${getUniqueId(p)}-${c.property.toString()}`}
-                      style={i !== open ? {} : { borderBottom: 0 }}
-                    >
-                      {c.render(p, i)}
-                    </TableCell>
-                  );
-                return null;
-              })}
-            </TableRow>
-            {CollapsibleRow !== undefined && (
-              <TableRow>
-                <TableCell
-                  style={
-                    i !== open
-                      ? { paddingBottom: 0, paddingTop: 0 }
-                      : { paddingBottom: 13, paddingTop: 3 }
+                      <ChevronDown
+                        className={`fill-none transition-transform ${expanded ? "rotate-180" : ""}`}
+                      />
+                    </Button>
+                  </TableCell>
+                )}
+                {columns.map((column) => {
+                  if (column.property === "actions") {
+                    return (
+                      column.render && (
+                        <TableCell
+                          key={column.property}
+                          className="space-x-2 text-right whitespace-nowrap [&>div]:space-x-2"
+                        >
+                          {column.render(item, index)}
+                        </TableCell>
+                      )
+                    );
                   }
-                  colSpan={columnsLength}
-                >
-                  <Collapse in={open === i} timeout="auto" unmountOnExit>
-                    <CollapsibleRow item={p} />
-                  </Collapse>
-                </TableCell>
+                  return (
+                    <TableCell
+                      key={column.property}
+                      className={column.getClassNames?.(item, column)}
+                      onClick={onSelect && (() => onSelect(id))}
+                      onDoubleClick={
+                        onDoubleClick && (() => onDoubleClick(item))
+                      }
+                    >
+                      {column.render
+                        ? column.render(item, index)
+                        : renderBase(get(item, column.property))}
+                    </TableCell>
+                  );
+                })}
               </TableRow>
-            )}
-          </Fragment>
-        ))}
+              {CollapsibleRow && expanded && (
+                <TableRow>
+                  <TableCell colSpan={columnsLength} className="pt-0.5 pb-3">
+                    <CollapsibleRow item={item} />
+                  </TableCell>
+                </TableRow>
+              )}
+            </Fragment>
+          );
+        })}
       </TableBody>
       {!disablePagination && (
         <TableFooter>
           <TableRow>
-            {CustomPagination !== undefined ? (
-              <CustomPagination
-                rowsPerPageOptions={validLimits}
-                count={data.totalCount}
-                rowsPerPage={limit}
-                page={offset}
-                onPageChange={
-                  PaginationProps.onPageChange || onDefaultPageChange
-                }
-                onRowsPerPageChange={
-                  PaginationProps.onRowsPerPageChange ||
-                  onDefaultRowsPerPageChange
-                }
-                limit={limit}
-                offset={offset}
-                onUpdate={onUpdate}
-                totalCount={data.totalCount}
-                labelRowsPerPage={t("label.rowsPerPage")}
-                color="#000"
-                {...PaginationProps}
-              />
-            ) : (
-              <TablePagination
-                rowsPerPageOptions={validLimits}
-                count={data.totalCount}
-                rowsPerPage={limit}
-                page={offset}
-                onPageChange={
-                  PaginationProps.onPageChange || onDefaultPageChange
-                }
-                onRowsPerPageChange={
-                  PaginationProps.onRowsPerPageChange ||
-                  onDefaultRowsPerPageChange
-                }
-                labelRowsPerPage={t("label.rowsPerPage")}
-                color="#000"
-                {...PaginationProps}
-              />
-            )}
+            <CustomPagination
+              columnCount={columnsLength}
+              limit={limit}
+              offset={offset}
+              totalCount={data.totalCount}
+              validLimits={validLimits}
+              sticky={stickyFooter}
+              onUpdate={onUpdate}
+            />
           </TableRow>
         </TableFooter>
       )}
-    </Styles>
+    </Table>
   );
 }
-
-const Styles = styled(Table)`
-  button[aria-label="expand row"],
-  button[aria-label="collapse row"] {
-    & > svg {
-      transition: transform 230ms ease-out;
-    }
-  }
-  &.open button[aria-label="collapse row"] > svg {
-    transform: rotateZ(180deg);
-  }
-
-  & > thead > tr > th.actions,
-  & > tbody > tr > td.actions {
-    white-space: nowrap;
-    text-align: right;
-
-    & > * + *,
-    & > div > * + * {
-      margin-left: ${({ theme }) => theme.spacing(1)};
-    }
-  }
-
-  &.sticky-footer > tfoot > tr > td {
-    border-top: 1px solid ${({ theme }) => theme.palette.grey[200]};
-    background-color: ${({ theme }) => theme.palette.background.paper};
-    position: sticky;
-    bottom: 0;
-  }
-`;

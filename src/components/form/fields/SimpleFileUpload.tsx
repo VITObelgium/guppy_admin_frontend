@@ -1,181 +1,160 @@
-import type { ChangeEvent, DragEvent } from "react";
 import {
-  Button,
-  InputAdornment,
-  TextField as MuiTextField,
-  styled,
-  type TextFieldProps,
-} from "@mui/material";
-import { useStore } from "@tanstack/react-form";
-
+  type ChangeEvent,
+  type DragEvent,
+  type InputHTMLAttributes,
+  type ReactNode,
+  useId,
+} from "react";
 import { useTranslation } from "react-i18next";
 
+import { useStore } from "@tanstack/react-form";
 import { useFieldContext } from "hooks/formHooks";
 
-type Props = Omit<TextFieldProps, "type"> & {
-  linked?: any[];
-  disableVisualLinked?: true;
-  multiple?: true;
-};
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+
+interface Props
+  extends Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    | "type"
+    | "value"
+    | "defaultValue"
+    | "onDrop"
+    | "onDragOver"
+    | "onDragLeave"
+    | "onDragExit"
+  > {
+  label?: ReactNode;
+  helperText?: ReactNode;
+  linked?: ReadonlyArray<Record<string, unknown>>;
+  disableVisualLinked?: boolean;
+  onDrop?: (event: DragEvent<HTMLDivElement>) => void;
+  onDragOver?: (event: DragEvent<HTMLDivElement>) => void;
+  onDragLeave?: (event: DragEvent<HTMLDivElement>) => void;
+  onDragExit?: (event: DragEvent<HTMLDivElement>) => void;
+}
 
 export function SimpleFileUpload(props: Props) {
   const {
-    name = "",
+    name,
+    id,
+    label,
     onChange,
     onBlur,
     helperText,
     linked = [],
     disableVisualLinked = false,
-    className = "",
+    className,
     multiple = false,
     onDrop: onParentDrop,
     onDragOver: onParentDragOver,
-    sx,
-    ...textfieldProps
+    onDragLeave,
+    onDragExit,
+    ...inputProps
   } = props;
   const { t } = useTranslation();
-  const { state, handleBlur, handleChange, store } = useFieldContext<
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const { handleBlur, handleChange, store } = useFieldContext<
     File | File[] | null
   >();
-  const { errors, isDirty, isError } = useStore(store, (state) => ({
-    isError: state.meta.isTouched && (state.meta.errors?.length || 0) > 0,
-    errors: state.meta.errors,
-    isDirty: state.meta.isDirty,
-  }));
-  const hasEqualValues =
-    linked.find((i) => i[name] !== state.value) === undefined;
+  const { value, meta } = useStore(store);
+  const isError = meta.isTouched && meta.errors.length > 0;
+  const showMixedValue =
+    !disableVisualLinked &&
+    !meta.isDirty &&
+    linked.some((item) => item[name ?? ""] !== value);
+  const filenames = Array.isArray(value)
+    ? value.map((file) => file.name).join(", ")
+    : value?.name;
+  const chooseLabel = t("label.chooseAFile", { defaultValue: "Choose a file" });
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
-    if (event.dataTransfer && multiple) {
-      const files = Array.from(event.dataTransfer.files);
-      if (files && files.length > 0) handleChange(files);
-    } else if (event.dataTransfer && !multiple) {
-      const file = event.dataTransfer.files.item(0);
-      if (file) handleChange(file);
+    const files = event.dataTransfer.files;
+    if (!inputProps.disabled && files.length > 0) {
+      handleChange(multiple ? Array.from(files) : files[0]);
     }
-    if (onParentDrop !== undefined) onParentDrop(event);
+    onParentDrop?.(event);
+  }
+
+  function onFileChange(event: ChangeEvent<HTMLInputElement>) {
+    const files = event.currentTarget.files;
+    if (files?.length) handleChange(multiple ? Array.from(files) : files[0]);
+    onChange?.(event);
   }
 
   if (!name) throw Error("Please provide a name");
   return (
-    <Styles
-      name={name}
-      error={isError}
-      type="file"
+    <Field
+      className={className}
+      data-invalid={isError}
+      data-disabled={inputProps.disabled || undefined}
       onDrop={onDrop}
-      onDragOver={onParentDragOver}
-      className={`${className} file-input ${
-        hasEqualValues ? "equal-values" : "different-values"
-      } ${disableVisualLinked || isDirty ? "disable-visual-linked" : "linked"}`}
-      onChange={(e: ChangeEvent<HTMLInputElement>) => {
-        if (e.currentTarget && e.currentTarget.files)
-          handleChange(e.currentTarget.files[0]);
-        else handleChange(null);
-        if (onChange !== undefined) onChange(e);
+      onDragOver={(event) => {
+        event.preventDefault();
+        onParentDragOver?.(event);
       }}
-      onBlur={(e) => {
-        handleBlur();
-        if (onBlur !== undefined) onBlur(e);
-      }}
-      sx={{
-        ...sx,
-        "&.linked.different-values .MuiInputBase-root:after": {
-          content: `'(${t("label.multiple", {
-            defaultValue: "Multiple",
-          })})'`,
-        },
-      }}
-      placeholder={
-        state.value && Array.isArray(state.value)
-          ? state.value[0].name
-          : state.value
-            ? state.value.name
-            : t("label.uploadFile", {
-                defaultValue: "Upload file",
-              })
-      }
-      helperText={
-        isError ? errors.map((e) => e?.message || "").join(", ") : helperText
-      }
-      {...textfieldProps}
-      title={
-        state.value && Array.isArray(state.value)
-          ? state.value[0].name
-          : state.value
-            ? state.value.name
-            : t("label.chooseAFile", {
-                defaultValue: "Choose a file",
-              })
-      }
-      slotProps={{
-        input: {
-          startAdornment: (
-            <InputAdornment position="start">
-              <Button>
-                {state.value && Array.isArray(state.value)
-                  ? state.value[0].name
-                  : state.value
-                    ? state.value.name
-                    : t("label.chooseAFile", {
-                        defaultValue: "Choose a file",
-                      })}
-              </Button>
-            </InputAdornment>
-          ),
-        },
-      }}
-    />
+      onDragLeave={onDragLeave}
+      onDragExit={onDragExit}
+    >
+      {label != null && (
+        <FieldLabel htmlFor={controlId}>
+          {label}
+          {inputProps.required && <span aria-hidden="true">*</span>}
+        </FieldLabel>
+      )}
+      <div className="relative flex min-h-10 items-center rounded-md border border-input px-3 text-sm focus-within:ring-2 focus-within:ring-ring">
+        <span
+          className="truncate"
+          aria-hidden="true"
+          title={filenames || chooseLabel}
+        >
+          {showMixedValue
+            ? `(${t("label.multiple", { defaultValue: "Multiple" })})`
+            : filenames || chooseLabel}
+        </span>
+        <Input
+          {...inputProps}
+          id={controlId}
+          name={name}
+          type="file"
+          multiple={multiple}
+          required={inputProps.required && !value}
+          aria-required={inputProps.required}
+          aria-label={
+            label == null
+              ? (inputProps["aria-label"] ?? chooseLabel)
+              : inputProps["aria-label"]
+          }
+          aria-invalid={isError || undefined}
+          aria-describedby={
+            isError || helperText
+              ? `${controlId}-description`
+              : inputProps["aria-describedby"]
+          }
+          className="absolute inset-0 h-full cursor-pointer opacity-0"
+          onChange={onFileChange}
+          onBlur={(event) => {
+            handleBlur();
+            onBlur?.(event);
+          }}
+        />
+      </div>
+      {isError ? (
+        <FieldError id={`${controlId}-description`} errors={meta.errors} />
+      ) : (
+        helperText && (
+          <FieldDescription id={`${controlId}-description`}>
+            {helperText}
+          </FieldDescription>
+        )
+      )}
+    </Field>
   );
 }
-
-const Styles = styled(MuiTextField)`
-  cursor: pointer;
-  & > .MuiInputBase-root {
-    position: relative;
-    padding: ${({ theme }) => theme.spacing(1.5, 1, 1.5, 1)};
-    & > .MuiInputAdornment-positionStart {
-      width: calc(100% - ${({ theme }) => theme.spacing(2)});
-    }
-    & > input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-      padding: ${({ theme }) => theme.spacing(2, 0)};
-    }
-  }
-  &:not(.disable-visual-linked).different-values {
-    & > .MuiInputBase-root {
-      opacity: 0;
-      &:after {
-        display: inline-block;
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: ${({ theme }) => theme.spacing(1.07, 1.75)};
-        text-align: left;
-        color: ${({ theme }) => theme.palette.grey[500]};
-      }
-      &.Mui-focused:after {
-        display: none;
-      }
-      &:not(.Mui-focused) {
-        & input {
-          color: transparent;
-        }
-      }
-    }
-    &.touched {
-      & .MuiInputBase-root {
-        &:after {
-          display: none;
-        }
-        & input {
-          color: inherit;
-        }
-      }
-    }
-  }
-` as unknown as typeof MuiTextField;

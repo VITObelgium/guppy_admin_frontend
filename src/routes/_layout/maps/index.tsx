@@ -1,8 +1,7 @@
-import z from "zod";
-
 import { createFileRoute } from "@tanstack/react-router";
 
 import { MapsPage } from "pages/MapsPage";
+import z from "zod";
 
 export const Route = createFileRoute("/_layout/maps/")({
   component: RouteComponent,

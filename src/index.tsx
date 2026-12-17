@@ -1,61 +1,37 @@
-import React from "react";
-import { Box, CircularProgress, CssBaseline, Typography } from "@mui/material";
-import { DarkModeProvider } from "context/DarkModeProvider";
-import { t } from "i18next";
-import { enqueueSnackbar } from "notistack";
-import ReactDOM from "react-dom/client";
-import { ErrorBoundary } from "react-error-boundary";
-import { routeTree } from "routeTree.gen";
+import { type ComponentPropsWithoutRef, StrictMode } from "react";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, Navigate, RouterProvider } from "@tanstack/react-router";
 
-import { AppGlobalStyles } from "config/AppGlobalStyles";
-import { bootstrap } from "config/bootstrap";
-import { QUERY_STALE_TIME } from "config/constants";
-import { GlobalErrorFallBack } from "components/boundary/GlobalErrorFallBack";
+import { t } from "i18next";
+import { createRoot } from "react-dom/client";
+import { ErrorBoundary } from "react-error-boundary";
 
-bootstrap();
+import { bootstrap } from "@/config/bootstrap";
+import { GlobalErrorFallBack } from "@/components/boundary/GlobalErrorFallBack";
+import { Spinner } from "@/components/ui/spinner";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-      staleTime: QUERY_STALE_TIME,
-    },
-    mutations: {
-      onError: (err) => {
-        enqueueSnackbar(
-          t("error.failedToSave", { defaultValue: err.message }),
-          {
-            variant: "error",
-          }
-        );
-      },
-    },
-  },
-});
+import { routeTree } from "@/routeTree.gen";
+import "@/styles/global.css";
+
+import { queryClient } from "@/config/queryClient";
+
+import { AuthProvider, useAuth } from "@/context/auth/AuthProvider";
 
 const router = createRouter({
   routeTree,
   defaultPendingComponent: () => (
-    <Box
-      sx={{
-        minHeight: "calc(100dvh - 68px)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <CircularProgress />
-    </Box>
+    <div className="grid min-h-[calc(100dvh-68px)] place-items-center">
+      <Spinner aria-label={t("label.loading")} />
+    </div>
   ),
-  defaultErrorComponent: ({ error }: { error: Error }) => (
-    <Typography>{error.message}</Typography>
+  defaultErrorComponent: ({ error }) => (
+    <p>{error instanceof Error ? error.message : String(error)}</p>
   ),
   defaultNotFoundComponent: () => (
     <Navigate to="/layers" search={{ lq: "", lo: 0, ll: 100 }} />
   ),
+  context: { auth: null },
   basepath: "/guppy/admin",
   notFoundMode: "fuzzy",
   defaultPreload: "intent",
@@ -68,21 +44,39 @@ declare module "@tanstack/react-router" {
   }
 }
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
-    <DarkModeProvider localStorageKey="guppy-admin-color-scheme">
-      <CssBaseline />
-      <AppGlobalStyles />
-      <QueryClientProvider client={queryClient}>
-        <ErrorBoundary FallbackComponent={GlobalErrorFallBack}>
-          <RouterProvider
-            router={router}
-            defaultPreload="intent"
-            defaultPendingMs={1000}
-            defaultPendingMinMs={500}
-          />
-        </ErrorBoundary>
-      </QueryClientProvider>
-    </DarkModeProvider>
-  </React.StrictMode>
-);
+function AppRouter(props: ComponentPropsWithoutRef<typeof RouterProvider>) {
+  const auth = useAuth();
+
+  if (auth.isLoading) {
+    return null;
+  }
+
+  return (
+    <RouterProvider
+      {...props}
+      context={{
+        auth,
+      }}
+    />
+  );
+}
+async function prepare() {
+  await bootstrap();
+  createRoot(document.getElementById("root") as HTMLElement).render(
+    <StrictMode>
+      <AuthProvider>
+        <QueryClientProvider client={queryClient}>
+          <ErrorBoundary FallbackComponent={GlobalErrorFallBack}>
+            <AppRouter
+              router={router}
+              defaultPreload="intent"
+              defaultPendingMs={1000}
+              defaultPendingMinMs={500}
+            />
+          </ErrorBoundary>
+        </QueryClientProvider>
+      </AuthProvider>
+    </StrictMode>
+  );
+}
+prepare();
