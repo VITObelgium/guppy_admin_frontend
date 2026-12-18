@@ -4,6 +4,7 @@ import { Checkbox } from "components/form/fields/Checkbox";
 import { InputBase } from "components/form/fields/InputBase";
 import { RadioGroup } from "components/form/fields/RadioGroup";
 import { Select } from "components/form/fields/Select";
+import { SimpleFileUpload } from "components/form/fields/SimpleFileUpload";
 import { Slider } from "components/form/fields/Slider";
 import { Switch } from "components/form/fields/Switch";
 import { TextField } from "components/form/fields/TextField";
@@ -18,6 +19,7 @@ export const { useAppForm, withForm } = createFormHook({
     InputBase,
     RadioGroup,
     Select,
+    SimpleFileUpload,
     Slider,
     Switch,
     TextField,

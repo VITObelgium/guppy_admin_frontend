@@ -1,116 +1,160 @@
 import {
-  TextField as MuiTextField,
-  styled,
-  type TextFieldProps,
-} from "@mui/material";
-import { useStore } from "@tanstack/react-form";
-
+  type ChangeEvent,
+  type FocusEvent,
+  type HTMLAttributes,
+  type InputHTMLAttributes,
+  type ReactNode,
+  useId,
+} from "react";
 import { useTranslation } from "react-i18next";
 
+import { useStore } from "@tanstack/react-form";
 import { useFieldContext } from "hooks/formHooks";
 
-type Props = TextFieldProps & { linked?: any[]; disableVisualLinked?: true };
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+
+interface Props extends HTMLAttributes<HTMLInputElement | HTMLTextAreaElement> {
+  name?: string;
+  label?: ReactNode;
+  helperText?: ReactNode;
+  endAdornment?: ReactNode;
+  linked?: ReadonlyArray<Record<string, unknown>>;
+  disableVisualLinked?: boolean;
+  type?: InputHTMLAttributes<HTMLInputElement>["type"];
+  autoComplete?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  required?: boolean;
+  min?: number | string;
+  max?: number | string;
+  step?: number | string;
+  minLength?: number;
+  maxLength?: number;
+  pattern?: string;
+  multiline?: boolean;
+  rows?: number;
+  onChange?: (
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => void;
+}
 
 export function TextField(props: Props) {
   const {
     name = "",
+    id,
     onChange,
     onBlur,
+    label,
     helperText,
+    endAdornment,
     type,
     linked = [],
     disableVisualLinked = false,
-    className = "",
-    sx,
-    ...textfieldProps
+    className,
+    multiline,
+    rows,
+    min,
+    max,
+    step,
+    pattern,
+    ...inputProps
   } = props;
   const { t } = useTranslation();
-  const { state, handleBlur, handleChange, store } = useFieldContext<
-    number | string
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const { handleBlur, handleChange, store } = useFieldContext<
+    number | string | null
   >();
-  const { errors, isDirty, isError } = useStore(store, (state) => ({
-    isError: state.meta.isTouched && (state.meta.errors?.length || 0) > 0,
-    errors: state.meta.errors,
-    isDirty: state.meta.isDirty,
-  }));
-  const hasEqualValues =
-    linked.find((i) => i[name] !== state.value) === undefined;
+  const { value, meta } = useStore(store);
+  const isError = meta.isTouched && meta.errors.length > 0;
+  const showMixedValue =
+    !disableVisualLinked &&
+    !meta.isDirty &&
+    linked.some((item) => item[name] !== value);
 
-  // if (!name) throw Error("Please provide a name");
-  return (
-    <Styles
-      name={name}
-      error={isError}
+  function onInputChange(
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) {
+    const next = event.currentTarget.value;
+    handleChange(
+      type === "number" && next !== "" ? Number.parseFloat(next) : next
+    );
+    onChange?.(event);
+  }
+
+  function onInputBlur(
+    event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) {
+    handleBlur();
+    onBlur?.(event);
+  }
+
+  const controlProps = {
+    ...inputProps,
+    id: controlId,
+    name,
+    value: value ?? "",
+    onChange: onInputChange,
+    onBlur: onInputBlur,
+    "aria-invalid": isError || undefined,
+    "aria-describedby":
+      isError || helperText
+        ? `${controlId}-description`
+        : inputProps["aria-describedby"],
+    className: showMixedValue
+      ? "not-focus:text-transparent not-focus:placeholder:text-transparent"
+      : undefined,
+  };
+  const control = multiline ? (
+    <Textarea {...controlProps} rows={rows} />
+  ) : (
+    <Input
+      {...controlProps}
       type={type}
-      value={state.value}
-      className={`${className} ${
-        hasEqualValues ? "equal-values" : "different-values"
-      } ${disableVisualLinked || isDirty ? "disable-visual-linked" : "linked"}`}
-      onChange={(e) => {
-        if (type === "number" && e.target.value !== "")
-          handleChange(Number.parseFloat(`${e.target.value}`));
-        else handleChange(e.target.value);
-        if (onChange !== undefined) onChange(e);
-      }}
-      onBlur={(e) => {
-        handleBlur();
-        if (onBlur !== undefined) onBlur(e);
-      }}
-      sx={{
-        ...sx,
-        "&.linked.different-values .MuiInputBase-root:after": {
-          content: `'(${t("label.multiple")})'`,
-        },
-      }}
-      helperText={
-        isError ? errors.map((e) => e?.message || "").join(", ") : helperText
-      }
-      {...textfieldProps}
+      min={min}
+      max={max}
+      step={step}
+      pattern={pattern}
     />
   );
+
+  return (
+    <Field data-invalid={isError} className={className}>
+      {label != null && (
+        <FieldLabel htmlFor={controlId}>
+          {label}
+          {inputProps.required && <span aria-hidden="true">*</span>}
+        </FieldLabel>
+      )}
+      {endAdornment || showMixedValue ? (
+        <div className="relative flex min-w-0 items-center gap-1">
+          {control}
+          {showMixedValue && (
+            <span className="pointer-events-none absolute inset-s-3 top-2 text-sm text-muted-foreground in-focus-within:hidden">
+              ({t("label.multiple", { defaultValue: "Multiple" })})
+            </span>
+          )}
+          {endAdornment}
+        </div>
+      ) : (
+        control
+      )}
+      {isError ? (
+        <FieldError id={`${controlId}-description`} errors={meta.errors} />
+      ) : (
+        helperText && (
+          <FieldDescription id={`${controlId}-description`}>
+            {helperText}
+          </FieldDescription>
+        )
+      )}
+    </Field>
+  );
 }
-
-const Styles = styled(MuiTextField)`
-  &:not(.disable-visual-linked).different-values {
-    & .MuiInputBase-root {
-      &:after {
-        display: inline-block;
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: ${({ theme }) => theme.spacing(1.07, 1.75)};
-        text-align: left;
-        color: ${({ theme }) => theme.palette.grey[500]};
-      }
-      &.Mui-focused:after {
-        display: none;
-      }
-      &:not(.Mui-focused) {
-        & input {
-          color: transparent;
-        }
-      }
-    }
-    &.touched {
-      & .MuiInputBase-root {
-        &:after {
-          display: none;
-        }
-        & input {
-          color: inherit;
-        }
-      }
-    }
-  }
-` as unknown as typeof MuiTextField;
-
-/***
- * 
- *  linked={selectedItemsIndexes.map(
-          (index) =>
-            `${basePath.split(".").slice(0, -1).join(".")}.${index}.slope`
-        )}
- * 
- */

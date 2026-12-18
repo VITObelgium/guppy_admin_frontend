@@ -1,13 +1,11 @@
-import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
-import JSON5 from "json5";
 
+import i18n from "i18next";
 import Backend from "i18next-chained-backend";
 import HTTPBackend from "i18next-http-backend";
 import CacheBackend from "i18next-localstorage-backend";
-//import { i18nInterceptor } from "./interceptors";
 
-const VERSION = "0.1.1";
+const VERSION = "1.0.0";
 
 const CacheBackendOptions = {
   prefix: `i18next_${import.meta.env.VITE_NAME || "_te"}_${
@@ -19,8 +17,8 @@ const CacheBackendOptions = {
   store: localStorage,
 };
 const HTTPBackendOptions = {
-  loadPath: "/locales/{{lng}}/{{ns}}.json5",
-  parse: JSON5.parse,
+  loadPath: "/locales/{{lng}}/{{ns}}.json",
+  parse: JSON.parse,
   allowMultiLoading: false,
   crossDomain: false,
   withCredentials: false,
@@ -75,7 +73,7 @@ i18n
           err
         );
       //i18nInterceptor(i18n.language);
-      console.log("Language", i18n.language, "loaded:", t("title"));
+      console.log("Language", i18n.language, "loaded:", t("title.globalTitle"));
       return true;
     }
   );

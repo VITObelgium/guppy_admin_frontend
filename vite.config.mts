@@ -1,9 +1,11 @@
+import babel from "@rolldown/plugin-babel";
+import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import basicSsl from "@vitejs/plugin-basic-ssl";
-import react from "@vitejs/plugin-react";
+import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { viteSingleFile } from "vite-plugin-singlefile";
 import svgrPlugin from "vite-plugin-svgr";
-import viteTsconfigPaths from "vite-tsconfig-paths";
 
 import pkg from "./package.json" with { type: "json" };
 
@@ -15,7 +17,37 @@ export default defineConfig({
     proxy: {
       "/api": "https://xxxx.marvintest.vito.be/",
       "/auth-api": "https://xxxx.marvintest.vito.be/",
-      "/guppy": "https://krm.marvintest.vito.be/",
+      "/guppy": {
+        target: "https://krm.marvintest.vito.be",
+        changeOrigin: true,
+        // keep path as-is; remove if you need rewriting
+        // rewrite: (p) => p,
+        bypass(req) {
+          const url = req.url ?? "";
+          const accept = String(req.headers.accept ?? "");
+          const isHtmlNav = accept.includes("text/html");
+
+          // Let Vite handle dev assets/HMR under the base
+          if (
+            url.startsWith("/guppy/admin/assets") ||
+            url.startsWith("/guppy/admin/@") || // HMR helpers
+            url.startsWith("/@vite") // dev client
+          ) {
+            return url;
+          }
+
+          // Serve SPA for these routes (HTML navigations only)
+          if (
+            isHtmlNav &&
+            /^\/guppy\/admin(?:\/(?:(?:layers|maps|stats)))/.test(url)
+          ) {
+            return "/index.html";
+          }
+
+          // Otherwise: proxy to API
+          // (XHR/fetch usually has Accept */* or application/json)
+        },
+      },
       "/geoserver": "https://xxxx.marvintest.vito.be/",
       "/files": "https://xxxx.marvintest.vito.be/",
     },
@@ -24,15 +56,21 @@ export default defineConfig({
     APP_VERSION: JSON.stringify(process.env.npm_package_version),
     APP_RELEASE_DATE: JSON.stringify(pkg.config?.date ?? ""),
   },
+  resolve: { tsconfigPaths: true },
+
   plugins: [
+    {
+      name: "html-version",
+      transformIndexHtml(html: string) {
+        return html.replace("%APP_VERSION%", pkg.version);
+      },
+    },
     basicSsl(),
     svgrPlugin(),
-    viteTsconfigPaths(),
+    tailwindcss(),
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
-    react({
-      babel: {
-        plugins: [["babel-plugin-react-compiler"]],
-      },
-    }),
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+    viteSingleFile(),
   ],
 });

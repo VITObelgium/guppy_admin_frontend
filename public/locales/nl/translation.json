@@ -1,0 +1,73 @@
+{
+  "label": {
+    "somethingWentWrong": "Oops, er is iets misgegaan",
+    "tryAgainAndOtherOptions": "Probeer opnieuw met andere opties",
+    "tryAgain": "Probeer opnieuw",
+    "errorDetails": "Error details",
+    "name": "Naam",
+    "message": "Bericht",
+    "stacktrace": "Stacktrace",
+    "loading": "Laden...",
+    "copyrightVITO": "© {{year}} VITO",
+    "confidential": "Vertrouwelijk",
+    "latestRelease": "Laatste release {{date}}",
+    "appVersion": "Versie {{version}}",
+    "unableToFetchReleaseDate": "Onbekend",
+    "layers": "Lagen",
+    "map": "Kaart",
+    "statistics": "Statistieken",
+    "upload": "Upload",
+    "unknown": "Onbekend",
+    "path": "Bestands locatie",
+    "typeToSearch": "Type om te zoeken",
+    "type_RGB": "RGB",
+    "type_MBTile": "MBTile",
+    "cancel": "Annuleren",
+    "save": "Bewaren",
+    "editLayer": "Bewerken laag: {{name}}",
+    "dataPath": "Data locatie",
+    "metadata": "Metadata",
+    "results": "Resultaten",
+    "previousPage": "Vorige pagina",
+    "nextPage": "Volgende pagina",
+    "addLayer": "Laag toevoegen",
+    "createLayer": "Laag aanmaken",
+    "create": "Aanmaken",
+    "file": "Bestand",
+    "key": "Laag identificatie",
+    "chooseAFile": "Kies een bestand",
+    "close": "Sluiten",
+    "darkMode": "Donkere modus",
+    "deleteLayer": "Laag verwijderen: {{name}}",
+    "searchLayers": "Type om te zooeken",
+    "url": "URL",
+    "whatAreYouLookingFor": "Wat ben je aan het zoeken?",
+    "type": "Type",
+    "viewOnMap": "Bekijk op kaart",
+    "noResultsFound": "Geen resultaten gevonden",
+    "rowsPerPage": "Rijen per pagina",
+    "itemsPerPage": "Item per pagina",
+    "retry": "Probeer opnieuw",
+    "uploadFile": "Bestand  uploaden",
+    "multiple": "Meerdere"
+  },
+  "title": {
+    "brand": "VITO",
+    "globalTitle": "Guppy admin"
+  },
+  "error": {
+    "oopsSomethingWentWrong": "Oeps, er ging iets mis",
+    "unableToLoadLayer": "Kon de laag niet laden.",
+    "unableToFindLayers": "Kon geen lagen vinden.",
+    "unableToLoadData": "Oops er ging iets mis, je kan nogmaals proberen."
+  },
+  "message": {
+    "copyDataPath": "Kopieer bestands locatie",
+    "layerCreated": "Laag \"{{layerName}}\" werd aangemaakt.",
+    "copyMapURL": "Kopieer kaart URL",
+    "layerUpdated": "Laag \"{{name}}\" werd bijgewerkt."
+  },
+  "validation": {
+    "layerNameFormat": "Enkel letters, cijfers en \"_\" zijn toegelaten."
+  }
+}

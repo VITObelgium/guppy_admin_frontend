@@ -7,7 +7,7 @@ module.exports = {
   printWidth: 80,
   importOrder: [
     "^react$",
-    "^@mui/(.*)$",
+    "^@base-ui/react(/.*)?$",
     "<THIRD_PARTY_MODULES>",
     "",
     "^react-i18next$",

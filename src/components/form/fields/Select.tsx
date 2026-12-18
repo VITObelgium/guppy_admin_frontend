@@ -1,135 +1,143 @@
-import type { ReactNode } from "react";
-import {
-  FormControl,
-  FormHelperText,
-  InputLabel,
-  Select as MuiSelect,
-  styled,
-  type SelectProps,
-} from "@mui/material";
-import { useStore } from "@tanstack/react-form";
-
+import { type ComponentProps, type ReactNode, useId } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useStore } from "@tanstack/react-form";
 import { useFieldContext } from "hooks/formHooks";
 
-type Value = number | string | number[] | string[];
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import {
+  SelectContent,
+  Select as SelectControl,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-type Props<V = Value> = SelectProps<V | string> & {
+interface Props<V extends string | number>
+  extends Omit<
+    ComponentProps<typeof SelectControl<V, boolean>>,
+    "value" | "defaultValue" | "items"
+  > {
+  items?: ReadonlyArray<{ value: V; label: string; disabled?: boolean }>;
+  size?: ComponentProps<typeof SelectTrigger>["size"];
+  label?: ReactNode;
   helperText?: ReactNode;
-  linked?: any[];
-};
+  linked?: ReadonlyArray<Record<string, unknown>>;
+  fullWidth?: boolean;
+  className?: string;
+  placeholder?: string;
+  onBlur?: ComponentProps<typeof SelectTrigger>["onBlur"];
+}
 
-export function Select<V = Value>(props: Props<V | string>) {
+export function Select<V extends string | number>(props: Props<V>) {
   const {
-    name = "",
-    onChange,
+    name,
+    id,
+    children,
+    size,
+    onValueChange,
     onBlur,
     helperText,
     label,
-    required = false,
+    required,
     fullWidth = true,
     multiple = false,
-    size,
-    className = "",
-    variant,
+    className,
     linked = [],
-    ...textfieldProps
+    placeholder,
+    items,
+    ...selectProps
   } = props;
   const { t } = useTranslation();
-  const { state, handleBlur, handleChange, store } = useFieldContext<
-    V | string
-  >();
-  const { errors, isDirty, isError } = useStore(store, (state) => ({
-    isError: state.meta.isTouched && (state.meta.errors?.length || 0) > 0,
-    errors: state.meta.errors,
-    isDirty: state.meta.isDirty,
-  }));
-  const hasEqualValues =
-    linked.find((i) => i[name] !== state.value) === undefined;
-
-  if (Array.isArray(state.value) === false && props.multiple) {
-    console.log("name", name, "=> label", label);
-  }
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const { handleBlur, handleChange, store } = useFieldContext<V | V[] | null>();
+  const { value, meta } = useStore(store);
+  const isError = meta.isTouched && meta.errors.length > 0;
+  const showMixedValue =
+    !meta.isDirty && linked.some((item) => item[name ?? ""] !== value);
 
   if (!name) throw Error("Please provide a name");
   return (
-    <Styles
-      error={isError}
-      fullWidth={fullWidth}
-      size={size}
-      variant={variant}
-      className={`${className || ""} ${
-        hasEqualValues ? "equal-values" : "different-values"
-      } ${isDirty ? "disable-visual-linked" : "linked"} ${variant}`}
-      sx={{
-        "&.linked.different-values .MuiInputBase-root:after": {
-          content: `'(${t("label.multiple")})'`,
-        },
-      }}
-      onClick={(e) => e.stopPropagation()}
+    <Field
+      data-invalid={isError}
+      className={className}
+      onClick={(event) => event.stopPropagation()}
     >
-      <InputLabel variant={variant} required={required}>
-        {label}
-      </InputLabel>
-      <MuiSelect<V | string>
-        name={name}
-        label={label}
-        required={required}
-        fullWidth={fullWidth}
-        multiple={multiple}
-        variant={variant}
-        size={size}
-        error={isError}
-        value={state.value}
-        onChange={(e, child) => {
-          handleChange(e.target.value);
-          if (onChange !== undefined) onChange(e, child);
-        }}
-        onBlur={(e) => {
-          handleBlur();
-          if (onBlur !== undefined) onBlur(e);
-        }}
-        {...textfieldProps}
-        slotProps={{
-          input: { ...textfieldProps.slotProps?.input, required },
-          ...textfieldProps.slotProps,
-        }}
-      />
-      {(isError || helperText) && (
-        <FormHelperText>
-          {isError
-            ? errors.map((e) => e?.message || "").join(", ")
-            : helperText}
-        </FormHelperText>
+      {label != null && (
+        <FieldLabel htmlFor={controlId}>
+          {label}
+          {required && <span aria-hidden="true">*</span>}
+        </FieldLabel>
       )}
-    </Styles>
+      <SelectControl<V, boolean>
+        {...selectProps}
+        name={name}
+        required={required}
+        multiple={multiple}
+        items={items}
+        value={value === "" || value == null ? (multiple ? [] : null) : value}
+        onValueChange={(next, details) => {
+          handleChange(next);
+          onValueChange?.(next, details);
+        }}
+      >
+        <SelectTrigger
+          id={controlId}
+          size={size}
+          className={
+            fullWidth ? "group/select relative w-full" : "group/select relative"
+          }
+          aria-invalid={isError || undefined}
+          aria-describedby={
+            isError || helperText ? `${controlId}-description` : undefined
+          }
+          onBlur={(event) => {
+            handleBlur();
+            onBlur?.(event);
+          }}
+        >
+          <SelectValue
+            placeholder={placeholder}
+            className={
+              showMixedValue
+                ? "opacity-0 group-focus/select:opacity-100 group-data-popup-open/select:opacity-100"
+                : undefined
+            }
+          />
+          {showMixedValue && (
+            <span className="pointer-events-none absolute inset-s-3 text-muted-foreground group-focus/select:hidden group-data-popup-open/select:hidden">
+              ({t("label.multiple", { defaultValue: "Multiple" })})
+            </span>
+          )}
+        </SelectTrigger>
+        <SelectContent>
+          {children ??
+            items?.map((item) => (
+              <SelectItem
+                key={item.value}
+                value={item.value}
+                disabled={item.disabled}
+              >
+                {item.label}
+              </SelectItem>
+            ))}
+        </SelectContent>
+      </SelectControl>
+      {isError ? (
+        <FieldError id={`${controlId}-description`} errors={meta.errors} />
+      ) : (
+        helperText && (
+          <FieldDescription id={`${controlId}-description`}>
+            {helperText}
+          </FieldDescription>
+        )
+      )}
+    </Field>
   );
 }
-
-const Styles = styled(FormControl)`
-  &:not(.disable-visual-linked).different-values {
-    & .MuiInputBase-root {
-      &:after {
-        display: inline-block;
-        position: absolute;
-        top: 0;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        padding: ${({ theme }) => theme.spacing(1.07, 1.75)};
-        text-align: left;
-        color: ${({ theme }) => theme.palette.grey[500]};
-      }
-      &.Mui-focused:after {
-        display: none;
-      }
-      &:not(.Mui-focused) {
-        & .MuiInputBase-input {
-          color: transparent;
-          opacity: 0;
-        }
-      }
-    }
-  }
-` as unknown as typeof FormControl;

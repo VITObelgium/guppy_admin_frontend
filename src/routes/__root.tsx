@@ -1,45 +1,47 @@
-import { useRef } from "react";
-import { Close } from "@mui/icons-material";
-import { CircularProgress, IconButton } from "@mui/material";
 import {
-  createRootRoute,
+  createRootRouteWithContext,
   Outlet,
   retainSearchParams,
 } from "@tanstack/react-router";
-import { TanStackRouterDevtools } from "@tanstack/router-devtools";
-import { SnackbarKey, SnackbarProvider } from "notistack";
 
-export const Route = createRootRoute({
+import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import type { User } from "oidc-client-ts";
+import { Toaster } from "sonner";
+
+import { Spinner } from "@/components/ui/spinner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+
+import { ThemeProvider } from "@/context/ThemeContext";
+
+export interface RouterAuthContext {
+  auth: {
+    user: User | null;
+    isLoading: boolean;
+    isAuthenticated: boolean;
+    login: (returnTo?: string) => Promise<void>;
+    logout: () => Promise<void>;
+    getAccessToken: () => Promise<string | null>;
+  } | null;
+}
+
+export const Route = createRootRouteWithContext<RouterAuthContext>()({
   component: RootPage,
-  pendingComponent: CircularProgress,
+  pendingComponent: Spinner,
   search: {
     middlewares: [retainSearchParams(true)],
   },
 });
 
 function RootPage() {
-  const notistackRef = useRef<SnackbarProvider | null>(null);
   const { hostname } = location;
-  function onClickDismiss(key: SnackbarKey) {
-    if (notistackRef !== null && notistackRef.current !== null) {
-      notistackRef.current.closeSnackbar(key);
-    }
-  }
 
   return (
-    <SnackbarProvider
-      maxSnack={3}
-      anchorOrigin={{ horizontal: "right", vertical: "top" }}
-      ref={notistackRef}
-      autoHideDuration={7000}
-      action={(key: SnackbarKey) => (
-        <IconButton onClick={() => onClickDismiss(key)} color="inherit">
-          <Close />
-        </IconButton>
-      )}
-    >
-      <Outlet />
-      {hostname === "localhost" && <TanStackRouterDevtools />}
-    </SnackbarProvider>
+    <ThemeProvider>
+      <TooltipProvider>
+        <Toaster position="bottom-center" duration={7000} />
+        <Outlet />
+        {hostname === "localhost" && <TanStackRouterDevtools />}
+      </TooltipProvider>
+    </ThemeProvider>
   );
 }

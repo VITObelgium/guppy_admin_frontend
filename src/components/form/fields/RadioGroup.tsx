@@ -1,91 +1,97 @@
-import type { ReactNode } from "react";
-import {
-  FormControl,
-  FormHelperText,
-  FormLabel,
-  RadioGroup as MuiRadioGroup,
-  styled,
-  type FormControlProps,
-  type RadioGroupProps,
-} from "@mui/material";
-import { useStore } from "@tanstack/react-form";
+import { type ComponentProps, type ReactNode, useId } from "react";
 
+import { useStore } from "@tanstack/react-form";
 import { useFieldContext } from "hooks/formHooks";
 
-type Props = RadioGroupProps & {
-  helperText?: ReactNode | ReactNode[];
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { RadioGroup as RadioGroupControl } from "@/components/ui/radio-group";
+
+interface Props
+  extends Omit<
+    ComponentProps<typeof RadioGroupControl>,
+    "value" | "defaultValue" | "className"
+  > {
+  className?: string;
+  helperText?: ReactNode;
   label?: ReactNode;
   type?: "string" | "number";
-  component?: FormControlProps["component"];
-};
+  row?: boolean;
+}
 
-export function RadioGroup(props: Props): ReactNode {
+export function RadioGroup(props: Props) {
   const {
     name,
-    onChange,
+    id,
+    onValueChange,
     onBlur,
     helperText,
-    label = null,
+    label,
     type = "string",
+    row,
     className,
-    component = "div",
-    sx,
     ...groupProps
   } = props;
-
-  const { state, handleBlur, handleChange, store } = useFieldContext<
+  const generatedId = useId();
+  const controlId = id ?? generatedId;
+  const { handleBlur, handleChange, store } = useFieldContext<
     number | string | boolean
   >();
-  const errors = useStore(store, (state) => state.meta.errors);
-  const isError = state.meta.isTouched && (errors?.length || 0) > 0;
+  const { value, meta } = useStore(store);
+  const isError = meta.isTouched && meta.errors.length > 0;
 
   if (!name) throw Error("Please provide a name");
   return (
-    <Styles
-      error={isError}
-      variant="standard"
-      className={className}
-      component={component}
-      sx={sx}
-    >
-      {label && <FormLabel>{label}</FormLabel>}
-      <MuiRadioGroup
+    <Field data-invalid={isError} className={className}>
+      {label != null && (
+        <FieldLabel id={`${controlId}-label`}>{label}</FieldLabel>
+      )}
+      <RadioGroupControl
+        {...groupProps}
+        id={controlId}
         name={name}
-        value={state.value}
-        onChange={(e, v) => {
+        className={
+          row ? "flex flex-wrap items-center justify-center" : undefined
+        }
+        aria-labelledby={
+          label != null ? `${controlId}-label` : groupProps["aria-labelledby"]
+        }
+        aria-describedby={
+          isError || helperText
+            ? `${controlId}-description`
+            : groupProps["aria-describedby"]
+        }
+        aria-invalid={isError || undefined}
+        value={String(value ?? "")}
+        onValueChange={(next, details) => {
+          const text = String(next);
           handleChange(
             type === "number"
-              ? Number.parseFloat(v)
-              : v === "true" || v === "false"
-                ? v === "true"
-                : v
+              ? Number.parseFloat(text)
+              : text === "true" || text === "false"
+                ? text === "true"
+                : text
           );
-          if (onChange !== undefined) onChange(e, v);
+          onValueChange?.(next, details);
         }}
-        onBlur={(e) => {
+        onBlur={(event) => {
           handleBlur();
-          if (onBlur !== undefined) onBlur(e);
+          onBlur?.(event);
         }}
-        className={className}
-        {...groupProps}
       />
-      {(isError || helperText) && (
-        <FormHelperText>
-          {isError
-            ? errors.map((e) => e?.message || "").join(", ")
-            : helperText}
-        </FormHelperText>
+      {isError ? (
+        <FieldError id={`${controlId}-description`} errors={meta.errors} />
+      ) : (
+        helperText && (
+          <FieldDescription id={`${controlId}-description`}>
+            {helperText}
+          </FieldDescription>
+        )
       )}
-    </Styles>
+    </Field>
   );
 }
-
-const Styles = styled(FormControl)`
-  & > .MuiFormGroup-row {
-    justify-content: center;
-    align-items: center;
-    & > .MuiFormLabel-root {
-      padding-right: ${({ theme }) => theme.spacing(0.5)};
-    }
-  }
-` as unknown as typeof FormControl;
